@@ -69,9 +69,9 @@ defmodule Newbee.Collaboration.CrossHost.Task do
         {"waiting_input", "ok"} -> "done"
         {"running", "ok"} -> "done"
         {"running", "lost"} -> "unknown"
-        {"waiting_input", "cancel"} -> "failed"
-        {"queued", "cancel"} -> "failed"
-        {"accepted", "cancel"} -> "failed"
+        {"waiting_input", "cancel"} -> "cancelled"
+        {"queued", "cancel"} -> "cancelled"
+        {"accepted", "cancel"} -> "cancelled"
         _ -> nil
       end
 

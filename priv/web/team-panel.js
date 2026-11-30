@@ -17,6 +17,8 @@
   let workbench = null;
 
   let els = {};
+  let returnFocus = null;
+  let templateFetchId = 0;
   let state = {
     tab: "workbench",
     templates: [], proposals: [], runs: [],
@@ -45,13 +47,18 @@
   function roleColor(key) { return `var(--tp-role-${key}, var(--tp-role-main))`; }
 
   // ── 数据 ──
+  async function fetchTemplates() {
+    const fetchId = ++templateFetchId;
+    const result = await rpc("colony.team.templates", workbench ? {includeArchived: true} : {});
+    if (fetchId === templateFetchId) state.templates = result.templates || [];
+  }
   async function fetchAll() {
-    const [t, p, r] = await Promise.all([
-      rpc("colony.team.templates", {}),
+    const [, p, r] = await Promise.all([
+      fetchTemplates(),
       rpc("colony.team.proposals", {}),
       rpc("colony.team.runs", {})
     ]);
-    state.templates = t.templates || [];
+
     state.proposals = p.proposals || [];
     state.runs = r.runs || [];
     state.lastFetch = Date.now();
@@ -60,9 +67,13 @@
   function attentionProposals() { return state.proposals.filter(p => p.status === "draft_ready"); }
   function badgeCount() { return attentionRuns().length + attentionProposals().length; }
 
-  async function refreshBadge() {
+  async function refreshBadge(useCached = false) {
     if (!rpc || document.hidden) return;
-    if (workbench) await workbench.refresh();
+    if (workbench) {
+      if (!useCached) await workbench.refresh();
+      const count = workbench.attention();
+      if (count != null) { setBadge(count); return; }
+    }
     try {
       const [p, r] = await Promise.all([
         rpc("colony.team.proposals", {}),
@@ -70,18 +81,18 @@
       ]);
       state.proposals = p.proposals || [];
       state.runs = r.runs || [];
-      const n = workbench?.attention() ?? badgeCount();
-      state.badge = n;
-      const b = els.badge;
-      if (b) {
-        b.textContent = n > 99 ? "99+" : String(n);
-        b.classList.toggle("hidden", n === 0);
-        b.classList.toggle("tp-pulse", n > 0);
-      }
+      setBadge(badgeCount());
     } catch (e) { /* 静默：徽标失败不打扰 */ }
   }
 
   // ── 面板骨架 ──
+  function setBadge(n) {
+    state.badge = n;
+    if (!els.badge) return;
+    els.badge.textContent = n > 99 ? "99+" : String(n);
+    els.badge.classList.toggle("hidden", n === 0);
+    els.badge.classList.toggle("tp-pulse", n > 0);
+  }
   function build() {
     const scrim = h("div", "tp-scrim");
     scrim.addEventListener("click", close);
@@ -89,6 +100,9 @@
     const panel = h("aside", "tp-panel");
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "团队工作台");
+    panel.setAttribute("aria-modal", "true");
+    panel.tabIndex = -1;
+    panel.inert = true;
 
     const head = h("div", "tp-head");
     const mark = h("div", "tp-head-mark", "🐝");
@@ -101,16 +115,27 @@
     const closeBtn = h("button", "tp-iconbtn", "✕");
     closeBtn.title = "关闭（Esc）";
     closeBtn.addEventListener("click", close);
-    head.append(mark, titleWrap, h("div", "tp-head-spacer"), refreshBtn, closeBtn);
+    head.append(mark, titleWrap, h("div", "tp-head-spacer"));
+    if (workbench) {
+      const create = h("button", "tp-btn tp-btn-primary tw-new", "+ 新建");
+      create.type = "button";
+      create.setAttribute("aria-label", "新建");
+      create.onclick = () => workbench.openCreate();
+      head.append(create);
+    }
+    head.append(refreshBtn, closeBtn);
 
     const tabs = h("div", "tp-tabs");
     els.tabs = {};
-    [["workbench", "工作"], ["connections", "协作"], ["runs", "阶段项目"], ["templates", "模板"], ["proposals", "组建"]].forEach(([id, label]) => {
+    const views = workbench
+      ? [["workbench", "任务"], ["connections", "团队"], ["templates", "模板"]]
+      : [["runs", "阶段项目"], ["templates", "模板"], ["proposals", "组建"]];
+    views.forEach(([id, label]) => {
       const t = h("button", "tp-tab");
       t.append(h("span", null, label));
       const n = h("span", "tp-tab-n", "0");
       t.append(n);
-      t.addEventListener("click", () => { state.tab = id; state.action = null; render(); });
+      t.addEventListener("click", () => { if (!workbench?.isPending()) { workbench?.leaveTransient(); showView(id); } });
       tabs.append(t);
       els.tabs[id] = { btn: t, n };
     });
@@ -127,7 +152,7 @@
     els = { ...els, scrim, panel, body, dot, toast, footText };
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && state.opened) close();
+      if (e.key === "Escape" && state.opened && !workbench?.leaveTransient()) close();
     });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stopPoll(); else if (state.opened) startPoll();
@@ -143,20 +168,32 @@
   }
 
   // ── 渲染 ──
+  function showView(tab) {
+    state.tab = tab;
+    state.action = null;
+    state.detail = null;
+    state.detailData = null;
+    state.proposalId = null;
+    state.templateId = null;
+    render();
+  }
   function render() {
     // tabs 计数与选中
     const counts = { runs: state.runs.length, templates: state.templates.length, proposals: attentionProposals().length };
     for (const id of Object.keys(els.tabs)) {
       counts[id] ??= id === "workbench" ? (workbench?.attention() || 0) : 0;
       const { btn, n } = els.tabs[id];
-      btn.classList.toggle("tp-on", state.tab === id);
+      const active = state.tab === id || (id === "workbench" && ["runs", "proposals"].includes(state.tab));
+      btn.classList.toggle("tp-on", active);
+      btn.setAttribute("aria-pressed", String(active));
       n.textContent = String(counts[id]);
-      n.classList.toggle("hidden", counts[id] === 0 && id !== state.tab);
+      n.classList.toggle("hidden", counts[id] === 0);
     }
     els.dot.classList.toggle("tp-stale", Date.now() - state.lastFetch > 20000);
 
     const body = els.body;
     body.innerHTML = "";
+    if (workbench?.drawTransient(body)) return;
     if (state.loading && !state.runs.length && !state.templates.length) {
       body.append(h("div", "tp-empty", "加载中…"));
       return;
@@ -188,6 +225,18 @@
 
   // ── 项目页 ──
   function renderRuns(body) {
+    if (workbench && state.detail) {
+      const back = h("button", "tp-btn tp-btn-ghost", "返回任务列表");
+      back.onclick = () => showView("workbench");
+      body.append(back);
+      const run = state.runs.find(item => item.id === state.detail);
+      if (run) {
+        const card = h("div", "tp-card");
+        card.append(h("h2", "tp-card-title", run.name), statePill(run), detailBox(run));
+        body.append(card);
+      } else body.append(h("div", "tp-empty", "当前项目不可用"));
+      return;
+    }
     const attn = attentionRuns();
     if (!state.runs.length) {
       body.append(emptyState(
@@ -437,6 +486,15 @@
 
   // ── 模板页 ──
   function renderTemplates(body) {
+    if (workbench) {
+      if (!state.templateId) { workbench.drawTemplates(body); return; }
+      const back = h("button", "tp-btn tp-btn-ghost", "返回模板列表");
+      back.onclick = () => showView("templates");
+      body.append(back);
+      const template = state.templates.find(item => item.id === state.templateId && !item.archived);
+      body.append(template ? templateCard(template) : h("p", "tp-empty", "当前模板不可用"));
+      return;
+    }
     const head = h("div", "tp-section-head");
     head.append(h("span", "tp-section-title", "团队模板 · 全局可复用"));
     head.append(h("div", "tp-spacer"));
@@ -486,7 +544,10 @@
     const actions = h("div", "tp-actions");
     actions.style.marginTop = "11px";
     const start = h("button", "tp-btn tp-btn-primary tp-btn-sm", "🚀 用此模板开项目");
-    start.addEventListener("click", () => startProjectForm(t, card));
+    start.addEventListener("click", () => {
+      if (workbench) workbench.openCreate("task", {mode: "template", template: t.id});
+      else startProjectForm(t, card);
+    });
     actions.append(start);
     card.append(actions);
     return card;
@@ -547,6 +608,11 @@
   // 统一入口：从会话输入框把草稿目标直接交给某团队模板开项目。
   // 打开工作室→定位模板→预填目标→用户确认启动（保留人工把关）。
   function startWithGoal(template, goal, sessionId) {
+    if (workbench) {
+      open("workbench");
+      workbench.openCreate("task", {mode: "template", template: template.id, goal});
+      return;
+    }
     state.tab = "templates";
     state.pendingGoal = { templateId: template.id, goal: goal, sessionId: sessionId || null };
     open();
@@ -566,8 +632,8 @@
   // ── 组建页 ──
   function renderProposals(body) {
     if (state.proposalId) {
-      const back = h("button", "tp-btn tp-btn-ghost", "全部组建提案");
-      back.onclick = () => { state.proposalId = null; render(); };
+      const back = h("button", "tp-btn tp-btn-ghost", workbench ? "返回任务列表" : "全部组建提案");
+      back.onclick = () => showView(workbench ? "workbench" : "proposals");
       body.append(back);
       const proposal = state.proposals.find(p => p.id === state.proposalId);
       body.append(proposal ? proposalCard(proposal) : h("div", "tp-empty", "找不到这项提案"));
@@ -728,7 +794,7 @@
   // .tp-body 内，而 render() 会整体清空 .tp-body 重建 → 草稿与焦点丢失（R2P-04）。
   // 因此后台轮询命中"正在编辑"时跳过重绘，只刷新数据与徽标。
   function isEditing() {
-    if (workbench?.isPending()) return true;
+    if (workbench?.hasTransient()) return true;
 
     if (state.action) return true;
     const body = els.body;
@@ -742,7 +808,7 @@
     catch (e) { if (showLoading) toast(e.message || "加载失败", "err"); }
     state.loading = false;
     if (showLoading || !isEditing()) render();
-    refreshBadge();
+    refreshBadge(true);
     if (state.detail) loadDetail(state.detail);
   }
 
@@ -756,6 +822,9 @@
   function open(tab) {
     if (!els.panel) build();
     if (tab) state.tab = tab;
+    if (!state.opened) returnFocus = document.activeElement;
+    els.panel.inert = false;
+    els.panel.focus({preventScroll: true});
     state.opened = true;
     els.scrim.classList.add("tp-show");
     els.panel.classList.add("tp-show");
@@ -763,6 +832,12 @@
     startPoll();
   }
   function close() {
+    if (workbench?.isPending()) return;
+    workbench?.leaveTransient();
+    const restoreFocus = returnFocus && els.panel?.contains(document.activeElement);
+    if (els.panel) els.panel.inert = true;
+    if (restoreFocus) returnFocus.focus({preventScroll: true});
+    returnFocus = null;
     state.opened = false;
     state.action = null;
     if (els.scrim) els.scrim.classList.remove("tp-show");
@@ -856,7 +931,9 @@
       rpc = opts.rpc; notify = opts.notify; openSession = opts.openSession;
       if (opts.workbench && window.NewbeeTeamWorkbench) {
         workbench = window.NewbeeTeamWorkbench.build({
-          ...opts.workbench, rpc, report: toast, renderAgain: render, templates: () => state.templates
+          ...opts.workbench, rpc, report: toast, renderAgain: render, showView,
+          templates: () => state.templates, refreshTemplates: fetchTemplates,
+          templateDetails: id => { state.templateId = id; render(); }
         });
       } else { state.tab = "runs"; }
 
@@ -869,6 +946,15 @@
     },
     openRun(id) { state.detail = id; state.detailData = null; open("runs"); },
     openProposal(id) { state.proposalId = id; open("proposals"); },
+    openWorkbench() { showView("workbench"); open("workbench"); },
+    async openTeamAction(kind, id) {
+      if (!workbench || workbench.isPending()) return false;
+      workbench.leaveTransient();
+      showView("connections");
+      open("connections");
+      await workbench.refresh();
+      return state.opened && state.tab === "connections" && workbench.confirmTeamAction(kind, id);
+    },
 
     open, close, refreshBadge,
     renderSidebarGroups, teamSessionIds, loadSessionMap, startWithGoal,

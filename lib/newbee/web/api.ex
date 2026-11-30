@@ -852,6 +852,13 @@ defmodule Newbee.Web.Api do
     end
   end
 
+  defp dispatch_rpc("group.delete", %{"groupId" => group_id, "sessionId" => sid, "keepSessions" => true}) do
+    with :ok <- require_group_coordinator(group_id, sid),
+         {:ok, _} <- Newbee.Collaboration.Coordinator.delete_group(group_id, sid) do
+      {:ok, %{deleted: group_id, members_deleted: []}}
+    end
+  end
+
   defp dispatch_rpc("group.delete", %{"groupId" => group_id, "sessionId" => sid}) do
     with {:ok, group} <- Newbee.Collaboration.Coordinator.get(group_id),
          :ok <- require_group_coordinator(group_id, sid) do

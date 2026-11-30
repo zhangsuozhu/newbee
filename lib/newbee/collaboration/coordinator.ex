@@ -292,10 +292,11 @@ defmodule Newbee.Collaboration.Coordinator do
           |> Map.take(~w(task_id title status created_at updated_at))
           |> Map.put("group_id", group["group_id"])
           |> Map.put("session_id", group["coordinator_session_id"])
+          |> Map.put("group_revision", group["revision"] || 0)
         end)
       end)
 
-    {:reply, {Enum.map(groups, &summary/1), tasks}, state}
+    {:reply, {Enum.map(groups, &Map.put(summary(&1), "revision", &1["revision"] || 0)), tasks}, state}
   end
 
   def handle_call({:list, session_id}, _from, state) do
