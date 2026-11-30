@@ -158,35 +158,55 @@ defmodule Newbee.Colony.ConversationWork do
     end)
   end
 
-  @doc "Restore all hidden work cards for this conversation."
-  def restore(sid) do
+  @doc "Action surfaced by the workbench; mutations still recheck the task in its own domain."
+  def management_action(task) do
+    cond do
+      hidden_task?(task) -> "restore_work"
+      task["status"] in @terminal -> "remove_work"
+      editable(task) == :ok -> "stop_work"
+      true -> nil
+    end
+  end
+
+  @doc "Restore one hidden work card, or all hidden cards in the conversation when no ID is given."
+  def restore(sid, id \\ nil) do
     Store.transaction(fn data ->
-      Enum.reduce(Map.values(data["tasks"]), data, fn task, acc ->
-        if root?(task) and task["origin_session_id"] == sid and hidden_task?(task) do
-          next = put_in(acc, ["tasks", task["id"], "conversation_hidden"], false)
+      with {:ok, tasks} <- restore_candidates(data, sid, id) do
+        next =
+          Enum.reduce(tasks, data, fn task, acc ->
+            if hidden_task?(task), do: restore_card(acc, task, sid), else: acc
+          end)
 
-          {next, _} =
-            Store.put_entry(
-              next,
-              "trace",
-              Trace.entry(%{
-                "colony_id" => task["colony_id"],
-                "bee_id" => task["created_by"],
-                "task_id" => task["id"],
-                "type" => "lifecycle",
-                "channel" => "task",
-                "text" => "已恢复会话中的工作记录",
-                "data" => %{"action" => "conversation_work_restore", "session_id" => sid}
-              })
-            )
-
-          next
-        else
-          acc
-        end
-      end)
-      |> then(&{:ok, :ok, &1})
+        {:ok, :ok, next}
+      end
     end)
+  end
+
+  defp restore_candidates(data, sid, nil),
+    do: {:ok, Enum.filter(Map.values(data["tasks"]), &(root?(&1) and &1["origin_session_id"] == sid))}
+
+  defp restore_candidates(data, sid, id) do
+    with {:ok, task} <- owned(data, sid, id), do: {:ok, [task]}
+  end
+
+  defp restore_card(data, task, sid) do
+    {next, _} =
+      data
+      |> put_in(["tasks", task["id"], "conversation_hidden"], false)
+      |> Store.put_entry(
+        "trace",
+        Trace.entry(%{
+          "colony_id" => task["colony_id"],
+          "bee_id" => task["created_by"],
+          "task_id" => task["id"],
+          "type" => "lifecycle",
+          "channel" => "task",
+          "text" => "已恢复会话中的工作记录",
+          "data" => %{"action" => "conversation_work_restore", "session_id" => sid}
+        })
+      )
+
+    next
   end
 
   @doc "Overlay background facts on the existing session index; the Colony snapshot remains authoritative."

@@ -1,6 +1,6 @@
 defmodule Newbee.Web.TeamWorkbench do
   @moduledoc "Read-only index pointing to existing task and approval records."
-  alias Newbee.Colony.{Membership, Store}
+  alias Newbee.Colony.{ConversationWork, Membership, Store, Task}
   alias Newbee.Collaboration.{Coordinator, CrossHost}
 
   def dispatch(params) do
@@ -34,11 +34,24 @@ defmodule Newbee.Web.TeamWorkbench do
     rows =
       Enum.flat_map(tasks, fn {id, task} ->
         cond do
-          task["conversation_hidden"] == true or task["conversation_child"] == true ->
+          task["conversation_child"] == true ->
             []
 
           task["conversation"] == true and is_binary(task["origin_session_id"]) ->
-            [row("conversation", task, root_state(task, children[id] || []), %{session_id: task["origin_session_id"]})]
+            state = if task["conversation_hidden"], do: "removed", else: root_state(task, children[id] || [])
+
+            [
+              row(
+                "conversation",
+                task,
+                state,
+                %{session_id: task["origin_session_id"]},
+                ConversationWork.management_action(task)
+              )
+            ]
+
+          task["conversation_hidden"] == true or get_in(colonies, [task["colony_id"], "status"]) == "dissolved" ->
+            []
 
           task["parent_task_id"] || task["workflow_root"] || task["team_run_id"] || task["team_proposal_id"] ->
             []
@@ -50,7 +63,8 @@ defmodule Newbee.Web.TeamWorkbench do
             []
 
           true ->
-            [row("colony", task, task_state(task), %{colony_id: task["colony_id"]})]
+            action = if is_binary(task["colony_id"]) and not Task.terminal?(task), do: "cancel_colony_task"
+            [row("colony", task, task_state(task), %{colony_id: task["colony_id"]}, action)]
         end
       end) ++
         Enum.map(runs, fn run ->
@@ -85,8 +99,17 @@ defmodule Newbee.Web.TeamWorkbench do
             _ -> task_state(task)
           end
 
-        row("hive", task, state, %{session_id: task["session_id"], group_id: task["group_id"], task_id: task["task_id"]})
+        action =
+          if is_integer(task["group_revision"]) and
+               task["status"] in ~w(pending assigned accepted running blocked submitted),
+             do: "cancel_hive_task"
+
+        target = %{session_id: task["session_id"], group_id: task["group_id"], task_id: task["task_id"]}
+        target = if action, do: Map.put(target, :revision, task["group_revision"]), else: target
+        row("hive", task, state, target, action)
       end)
+
+    local_remote_ids = for group <- remote, group["remote"] != true, into: MapSet.new(), do: group["id"]
 
     remote_rows =
       Enum.map(remote_tasks, fn task ->
@@ -99,20 +122,31 @@ defmodule Newbee.Web.TeamWorkbench do
             _ -> task_state(task)
           end
 
-        row("remote_task", task, state, %{group_id: task["group_id"], task_id: task["id"]})
+        action =
+          if task["status"] in ~w(queued accepted waiting_input) and
+               MapSet.member?(local_remote_ids, task["group_id"]),
+             do: "cancel_remote_task"
+
+        row("remote_task", task, state, %{group_id: task["group_id"], task_id: task["id"]}, action)
       end)
 
     queues = (rows ++ hive ++ remote_rows) |> Enum.sort_by(&{&1.updated_at, &1.id}, :desc) |> Enum.group_by(& &1.queue)
 
     %{
-      queues: Map.new(~w(attention active history), &{&1, Enum.take(Map.get(queues, &1, []), 100)}),
+      queues: Map.new(~w(attention active history removed), &{&1, Enum.take(Map.get(queues, &1, []), 100)}),
       counts: Map.new(queues, fn {key, items} -> {key, length(items)} end),
-      groups: Enum.map(groups, &Map.take(&1, ~w(group_id title status coordinator_session_id task_count member_count))),
-      remote: Enum.map(remote, &Map.take(&1, ~w(id name device_count))),
+      groups:
+        Enum.map(
+          groups,
+          &Map.take(&1, ~w(group_id title status coordinator_session_id task_count member_count revision))
+        ),
+      remote: Enum.map(remote, &Map.take(&1, ~w(id name device_count remote))),
       colonies:
         colonies
         |> Map.values()
-        |> Enum.reject(&(&1["conversation_owner_session"] || MapSet.member?(internal, &1["id"])))
+        |> Enum.reject(
+          &(&1["status"] == "dissolved" || &1["conversation_owner_session"] || MapSet.member?(internal, &1["id"]))
+        )
         |> Enum.map(&Map.take(&1, ~w(id name status)))
     }
   end
@@ -156,10 +190,11 @@ defmodule Newbee.Web.TeamWorkbench do
 
   defp timestamp(_), do: 0
 
-  defp row(kind, record, state, target) do
+  defp row(kind, record, state, target, action \\ nil) do
     queue =
       cond do
         state in ~w(review confirm answer approval blocked) -> "attention"
+        state == "removed" -> "removed"
         state in ~w(delivered finished stopped) -> "history"
         true -> "active"
       end
@@ -170,6 +205,7 @@ defmodule Newbee.Web.TeamWorkbench do
       state: state,
       queue: queue,
       target: target,
+      action: action,
       title: record["title"] || record["name"] || record["goal"] || "未命名工作",
       updated_at: timestamp(record["updated_at"] || record["created_at"])
     }

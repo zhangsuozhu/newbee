@@ -81,7 +81,7 @@ defmodule Newbee.Web.XGroupApiTest do
       |> ok!()
 
     cx = post_rpc("xgroup.task.transition", %{"taskId" => Map.get(cancelled, "id"), "event" => "cancel"}) |> ok!()
-    assert Map.get(cx, "status") == "failed"
+    assert Map.get(cx, "status") == "cancelled"
     bad_cx = post_rpc("xgroup.task.transition", %{"taskId" => Map.get(task, "id"), "event" => "cancel"})
     assert match?(%{"result" => %{"error" => _}}, bad_cx)
 

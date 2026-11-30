@@ -17,6 +17,6 @@ defmodule Newbee.Collaboration.CrossHost.TaskLifecycleTest do
   test "accepted tasks can be cancelled" do
     assert {:ok, task} = Task.new(%{"group_id" => "g", "project_id" => "p", "idempotency_key" => "k2"})
     assert {:ok, cancelled} = task |> Map.put("status", "accepted") |> then(&Task.transition(&1, "cancel"))
-    assert cancelled["status"] == "failed"
+    assert cancelled["status"] == "cancelled"
   end
 end

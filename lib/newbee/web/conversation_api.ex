@@ -23,9 +23,10 @@ defmodule Newbee.Web.ConversationApi do
 
   defp run("delete", sid, p, _), do: ConversationWork.delete(sid, p["workId"])
 
-  defp run("restore", sid, _p, _) do
-    :ok = ConversationWork.restore(sid)
-    {:ok, %{"works" => ConversationWork.list(sid)}}
+  defp run("restore", sid, p, _) do
+    with :ok <- ConversationWork.restore(sid, p["workId"]) do
+      {:ok, %{"works" => ConversationWork.list(sid)}}
+    end
   end
 
   defp run("start", _sid, %{"mode" => mode}, _uploads) when mode not in [nil, "project", "project_remote"],

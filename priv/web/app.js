@@ -1994,6 +1994,7 @@ case "goal_round":
   // ── 会话协作：分组留在左侧，当前会话过程保持在中间，协作信息进入 Mission Control ──
   // 组请求与会话切换共享代次，旧点击的响应不能覆盖当前会话。
   let groupLoadSeq = 0;
+  let preferredGroupId = null;
 
   function rebuildGroupIndex() {
     state.groupBySession = {};
@@ -2005,7 +2006,11 @@ case "goal_round":
   }
 
   function currentGroupRef() {
-    return state.sid ? state.groupBySession[state.sid] || null : null;
+    const sid = state.sid;
+    if (!sid) return null;
+    const group = preferredGroupId && state.groups.find(entry => entry.group_id === preferredGroupId);
+    const member = group?.members?.find(entry => entry.session_id === sid);
+    return member ? {group, member} : state.groupBySession[sid] || null;
   }
 
   function sessionDisplayName(sessionId) {
@@ -2093,7 +2098,7 @@ case "goal_round":
     const renderSeq = ++groupRenderSeq;
     const stale = () => renderSeq !== groupRenderSeq || expectedSeq !== groupLoadSeq || state.sid !== expectedSid;
     if (stale()) return;
-    const ref = state.groupBySession[expectedSid] || null;
+    const ref = currentGroupRef();
     const delegate = $("delegate-session");
     const paintDelegate = (visible, enabled, hint) => {
       if (!delegate) return;
@@ -2945,7 +2950,7 @@ case "goal_round":
       const failedGroup = state.pendingGroupResult;
       if (createdFresh && failedGroup && failedGroup.group_id) {
         try {
-          await rpc("group.delete", { groupId: failedGroup.group_id, sessionId: state.sid });
+          await rpc("group.delete", { groupId: failedGroup.group_id, sessionId: state.sid, keepSessions: true });
         } catch (_cleanupErr) {}
         state.pendingGroupCommandId = null;
         state.pendingGroupId = null;
@@ -3541,43 +3546,13 @@ bind("delegate-session", openDelegateModal);
     renderSessionList();
   }
   async function deleteGroup(group) {
-    const groupId = group.group_id;
-    const title = group.title || group.goal || groupId;
-    // 前端运行态预检：busy 则直接提示
-    const busyMember = (group.members || []).find((m) => {
-      const s = (state.allSessions || []).find((x) => x.id === m.session_id);
-      return s && s.busy;
-    });
-    if (busyMember) {
-      line("error", "无法删除：组内会话「" + sessionDisplayName(busyMember.session_id) + "」正在运行中");
-      return;
-    }
-    confirmDialog("删除工作组「" + title + "」？将同时删除组内全部会话（" + (group.members || []).length + " 个），此操作不可恢复。", async () => {
-      try {
-        const res = await rpc("group.delete", { groupId, sessionId: state.sid });
-        // 若当前会话在被删组内，切到新会话
-        const deletedIds = (res && res.members_deleted) || (group.members || []).map((m) => m.session_id);
-        try {
-          (deletedIds || []).forEach((id) => {
-            if (state.sessionUnread) delete state.sessionUnread[id];
-            if (state.sessionSeen) delete state.sessionSeen[id];
-          });
-          saveSessionUnread(); saveSessionSeen(); updateSessionTitleBadge();
-        } catch (_e) {}
-        if (deletedIds.includes(state.sid)) {
-          deletedIds.forEach(clearTiming);
-          await leaveDeletedCurrentSession(deletedIds);
-        } else {
-          deletedIds.forEach(clearTiming);
-        }
-        if (state.groupCollapsed && state.groupCollapsed[groupId]) { delete state.groupCollapsed[groupId]; saveGroupCollapsed(); }
-        await Promise.all([loadSessions(), loadGroups()]);
-        line("notice", "已删除工作组「" + title + "」");
-      } catch (e) {
-        const msg = e && e.message ? e.message : String(e);
-        line("error", "删除工作组失败: " + msg);
+    try {
+      if (!await window.NewbeeTeamPanel?.openTeamAction("hive", group.group_id)) {
+        line("error", "找不到该团队，请刷新团队工作台");
       }
-    }, { confirmLabel: "删除整组", confirmClass: "btn-deny" });
+    } catch (e) {
+      line("error", e.message || "无法打开团队管理");
+    }
   }
   async function renameGroup(group) {
     const groupId = group.group_id;
@@ -4187,6 +4162,7 @@ box.appendChild(label);
     if (cb) { cb.disabled = false; cb.textContent = "创建"; }
     window.__xCreating = false;
     xOpen("xcreate-modal");
+    document.getElementById("xc_name").focus();
     const info = await xLoadEndpoint(true);
     const httpsOrigin = location.protocol === "https:" && !["localhost", "127.0.0.1", "::1"].includes(location.hostname) ? window.location.origin : "";
     const suggested = httpsOrigin || (info && info.suggested) || "";
@@ -4644,13 +4620,16 @@ box.appendChild(label);
       loadXGroups();
     });
     const ds = body.querySelector('[data-x="dissolve"]');
-    if (ds) ds.onclick = () => xArm(ds, "解散群", async () => {
-      try { await rpc("xgroup.delete", { groupId: gid }); } catch (e) {}
+    if (ds) ds.onclick = async () => {
       xClose("xmanage-modal");
-      loadXGroups();
-    });
+      if (!await window.NewbeeTeamPanel?.openTeamAction("remote", gid)) line("error", "找不到该团队，请刷新团队工作台");
+    };
   }
-  if (document.getElementById("xc_cancel")) document.getElementById("xc_cancel").onclick = () => xClose("xcreate-modal");
+  if (document.getElementById("xc_cancel")) document.getElementById("xc_cancel").onclick = () => {
+    if (window.__xCreating) return;
+    xClose("xcreate-modal");
+    window.NewbeeTeamPanel?.open("connections");
+  };
   if (document.getElementById("xc_confirm")) document.getElementById("xc_confirm").onclick = (e) => xDoCreate(e.target);
   if (document.getElementById("xj_cancel")) document.getElementById("xj_cancel").onclick = () => xClose("xjoin-modal");
   if (document.getElementById("xj_confirm")) document.getElementById("xj_confirm").onclick = (e) => xDoJoin(e.target);
@@ -4740,7 +4719,7 @@ box.appendChild(label);
       const unread = collabUnreadCount(group.group_id);
       const unreadHint = unread ? `<span class="session-group-unread" title="${unread} 条未读协作动态">${unread > 99 ? "99+" : unread} 未读</span>` : "";
       const groupName = group.title || group.goal || "会话组";
-      header.innerHTML = `<button class="session-group-toggle" title="${collapsed ? "展开" : "收起"}">${toggleIcon}</button><span class="session-group-title" title="${escapeAttr(groupName)}">${escapeHtml(groupName)}</span><span class="session-group-count">${members.length} 成员</span>${busyHint}${unreadHint}${group.current_session_member ? '<span class="group-current-badge">当前</span>' : ""}<span class="session-group-spacer"></span><button class="session-group-rename ${canEdit ? "" : "hidden"}" title="重命名工作组">✏️</button><button class="session-group-delete ${canEdit ? "" : "hidden"}" title="${busyCount ? "组内有运行中会话，无法删除整组" : "删除整组及组内全部会话（不可恢复）"}">🗑 删除</button>`;
+       header.innerHTML = `<button class="session-group-toggle" title="${collapsed ? "展开" : "收起"}">${toggleIcon}</button><span class="session-group-title" title="${escapeAttr(groupName)}">${escapeHtml(groupName)}</span><span class="session-group-count">${members.length} 成员</span>${busyHint}${unreadHint}${group.current_session_member ? '<span class="group-current-badge">当前</span>' : ""}<span class="session-group-spacer"></span><button class="session-group-rename ${canEdit ? "" : "hidden"}" title="重命名工作组">✏️</button><button class="session-group-delete ${canEdit ? "" : "hidden"}" title="解散团队（保留会话）">解散</button>`;
 
       header.onclick = (e) => {
         if (e.target.closest(".session-group-delete") || e.target.closest(".session-group-rename")) return;
@@ -4748,7 +4727,6 @@ box.appendChild(label);
       };
       const delBtn = header.querySelector(".session-group-delete");
       if (delBtn) {
-        if (busyCount) delBtn.disabled = true;
         delBtn.onclick = (e) => { e.stopPropagation(); deleteGroup(group); };
       }
       const renameBtn = header.querySelector(".session-group-rename");
@@ -9406,6 +9384,7 @@ if (!inspectionMode && window.NewbeeTeamPanel) {
         if (sid !== state.sid) await resume(sid);
         if (state.sid !== sid) throw new Error("未能打开原会话");
         if (item.kind === "hive") {
+          preferredGroupId = gid;
           await loadGroups();
           if (state.activeGroupId !== gid) throw new Error("找不到该会话的协作看板");
           setMCOpen(true);
@@ -9421,6 +9400,7 @@ if (!inspectionMode && window.NewbeeTeamPanel) {
         }
         panel.close();
       },
+      changed: () => Promise.allSettled([loadGroups(), window.NewbeeConversationWork?.refresh()]),
       joinProject: () => location.assign("/colony.html?join=1"),
       join: () => { window.NewbeeTeamPanel.close(); openXJoin(); },
       createGroup: () => { window.NewbeeTeamPanel.close(); openXCreate(); }
@@ -9429,7 +9409,7 @@ if (!inspectionMode && window.NewbeeTeamPanel) {
     onMapUpdate: () => { try { renderSessionList(); } catch (e) {} }
   });
   const teamBtn = $("team-panel-toggle");
-  if (teamBtn) teamBtn.addEventListener("click", () => window.NewbeeTeamPanel.open());
+  if (teamBtn) teamBtn.addEventListener("click", () => window.NewbeeTeamPanel.openWorkbench());
 }
 startStats();
 startUnreadPoll();

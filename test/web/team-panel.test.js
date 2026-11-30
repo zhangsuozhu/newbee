@@ -213,7 +213,7 @@ test("R2P-04 反向：没有编辑时轮询照常刷新（守卫不能把面板�
   assert.ok((body.innerHTMLWrites || 0) > writesBefore, "无编辑时轮询必须真的重绘（否则待办就不再及时）");
 });
 
-test("工作台保存开工目标、拒绝并发提交并定位待验收任务", async () => {
+function bootWorkbench(handlers, workbench = {}) {
   const env = boot();
   El.prototype.replaceChildren = function(...nodes) {
     this.children.slice().forEach(node => this.removeChild(node));
@@ -221,27 +221,39 @@ test("工作台保存开工目标、拒绝并发提交并定位待验收任务",
   };
   const source = fs.readFileSync(path.join(ROOT, "priv/web/team-workbench.js"), "utf8");
   vm.runInContext(source, env.sandbox, {filename: "team-workbench.js"});
+  const rpc = async (method, payload) => handlers[method] ? handlers[method](payload) : fakeRpc().rpc(method);
+  const panel = env.sandbox.NewbeeTeamPanel;
+  panel.init({rpc, workbench: {
+    session: () => ({id: "origin"}), join() {}, joinProject() {}, createGroup() {}, ...workbench
+  }});
+  panel.openWorkbench();
+  return {env, panel, body: findByClass(env.doc.body, "tp-body")};
+}
+
+function workRow(action, state = "review") {
+  return {id: "work", title: "可验收成果", kind: "conversation", state, action, target: {session_id: "origin"}};
+}
+
+test("顶栏新建入口保存目标，拒绝并发提交，并可打开原任务", async () => {
   const routed = [];
   const created = [];
   let rejectCreate;
-  const rpc = async method => method === "team.workbench" ? {
-    queues: {attention: [{id: "parent", title: "可验收成果", kind: "conversation", state: "review", target: {session_id: "origin"}}]},
-    counts: {attention: 1}
-  } : fakeRpc().rpc(method);
-  env.sandbox.NewbeeTeamPanel.init({rpc, workbench: {
-    session: () => ({id: "origin"}), navigate: async item => routed.push(item),
-    create: value => { created.push(value); return new Promise((_, reject) => { rejectCreate = reject; }); },
-    join() {}, joinProject() {}, createGroup() {}
-  }});
-  env.sandbox.NewbeeTeamPanel.open();
+  const {env, panel, body} = bootWorkbench({"team.workbench": () => ({
+    queues: {attention: [workRow("stop_work")]}, counts: {attention: 1}
+  })}, {
+    navigate: async item => routed.push(item),
+    create: value => { created.push(value); return new Promise((_, reject) => { rejectCreate = reject; }); }
+  });
   await flush();
-  const workbench = findByClass(env.doc.body, "tp-body");
-  assert.equal(env.sandbox.NewbeeTeamPanel.hasWorkbench(), true);
-  const row = findByClass(workbench, "tw-row");
+  assert.equal(panel.hasWorkbench(), true);
+  const row = findByClass(body, "tw-row");
   assert.match(row.textContent, /可验收成果.*待验收/);
-  await row.onclick();
+  await findByClass(row, "tw-row-main").onclick();
   assert.equal(routed[0].target.session_id, "origin");
-  const form = findByClass(workbench, "tw-start");
+  findByClass(env.doc.body, "tw-new").onclick();
+  const choice = body.children.find(node => node._classes().includes("tw-choice") && node.children[0].textContent === "任务");
+  choice.onclick();
+  const form = findByClass(body, "tw-start");
   const goal = findByClass(form, "tp-textarea");
   goal.value = "要交付的结果";
   goal.oninput();
@@ -253,4 +265,53 @@ test("工作台保存开工目标、拒绝并发提交并定位待验收任务",
   await first;
   assert.equal(goal.value, "要交付的结果");
   assert.equal(findByClass(form, "tw-feedback").textContent, "工作区暂时不可用");
+});
+
+test("移除需要确认，保留在已移除列表并按原 ID 恢复", async () => {
+  let removed = false;
+  const changes = [];
+  const {body} = bootWorkbench({
+    "team.workbench": () => ({
+      counts: removed ? {removed: 1} : {history: 1},
+      queues: removed ? {removed: [workRow("restore_work", "removed")]} : {history: [workRow("remove_work", "delivered")]}
+    }),
+    "conversation.work.delete": payload => { changes.push(payload); removed = true; },
+    "conversation.work.restore": payload => { changes.push(payload); removed = false; }
+  });
+  await flush();
+  const filter = name => findByClass(body, "tw-filters").children.find(node => node.textContent.startsWith(name)).onclick();
+  const manage = () => findByClass(body, "tw-manage").onclick();
+  const confirm = () => findByClass(body, "tp-btn-danger").onclick();
+  filter("历史");
+  manage();
+  assert.match(body.textContent, /可恢复/);
+  assert.equal(changes.length, 0);
+  await confirm();
+  filter("已移除");
+  assert.match(findByClass(body, "tw-row").textContent, /恢复记录/);
+  manage();
+  await confirm();
+  assert.equal(changes.length, 2);
+  assert.ok(changes.every(p => p.workId === "work" && p.sessionId === "origin"));
+  assert.equal(removed, false);
+});
+
+
+test("侧栏解散快捷入口复用团队列表的确认和保留会话参数", async () => {
+  const changes = [];
+  let groups = [{group_id: "g", coordinator_session_id: "owner", title: "原团队", status: "running"}];
+  const {panel, body} = bootWorkbench({
+    "team.workbench": () => ({groups, counts: {}, queues: {}}),
+    "group.delete": attrs => { changes.push(attrs); groups = []; }
+  });
+  await flush();
+  assert.equal(await panel.openTeamAction("hive", "g"), true);
+  assert.match(body.textContent, /保留原会话和项目文件/);
+  assert.equal(changes.length, 0);
+  await findByClass(body, "tp-btn-danger").onclick();
+  assert.equal(changes.length, 1);
+  assert.equal(changes[0].groupId, "g");
+  assert.equal(changes[0].sessionId, "owner");
+  assert.equal(changes[0].keepSessions, true);
+  assert.equal(await panel.openTeamAction("hive", "g"), false);
 });

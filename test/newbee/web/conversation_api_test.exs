@@ -105,11 +105,111 @@ defmodule Newbee.Web.ConversationApiTest do
     assert Enum.any?(Store.all("trace"), &(&1["data"]["action"] == "conversation_work_restore"))
   end
 
+  test "workbench can restore a specific removed record, scoped to its original session", ctx do
+    start_supervised!({Newbee.Collaboration.Coordinator, path: Path.join(ctx.root, "workbench-events.jsonl")})
+
+    removed =
+      for request <- ~w(first second) do
+        %{"ok" => %{"work" => %{"id" => id}}} =
+          rpc(ctx, "conversation.work.start", %{text: request, requestId: request})
+
+        assert %{"ok" => _} = rpc(ctx, "conversation.work.control", %{workId: id, action: "stop"})
+        assert %{"ok" => %{"deleted" => true}} = rpc(ctx, "conversation.work.delete", %{workId: id})
+        id
+      end
+
+    assert removed |> Enum.sort() ==
+             rpc(ctx, "team.workbench", %{})["ok"]["queues"]["removed"]
+             |> Enum.map(& &1["id"])
+             |> Enum.sort()
+
+    [first, second] = removed
+    foreign = %{ctx | sid: ctx.sid <> "-foreign"}
+    :ok = Newbee.Session.mark_created(foreign.sid)
+    assert %{"error" => _} = rpc(foreign, "conversation.work.restore", %{workId: first})
+
+    assert %{"ok" => %{"works" => [%{"id" => ^first}]}} =
+             rpc(ctx, "conversation.work.restore", %{workId: first})
+
+    assert [%{"id" => ^second, "action" => "restore_work"}] =
+             rpc(ctx, "team.workbench", %{})["ok"]["queues"]["removed"]
+  end
+
+  test "archiving a template keeps its ID and excludes it from new project starts", ctx do
+    assert %{"ok" => %{"template" => %{"id" => id}}} = rpc(ctx, "colony.team.template.seed", %{})
+
+    assert %{"ok" => %{"template" => %{"id" => ^id, "archived" => true}}} =
+             rpc(ctx, "colony.team.template.archive", %{templateId: id})
+
+    assert :ok = Store.restore()
+    assert %{"ok" => %{"templates" => []}} = rpc(ctx, "colony.team.templates", %{})
+
+    assert %{"ok" => %{"templates" => [%{"id" => ^id, "archived" => true}]}} =
+             rpc(ctx, "colony.team.templates", %{includeArchived: true})
+
+    assert %{"error" => %{"code" => "archived_template"}} =
+             rpc(ctx, "colony.team.run.start", %{templateId: id, goal: "测试归档限制", cwd: ctx.root})
+
+    assert %{"ok" => %{"template" => %{"id" => ^id, "archived" => false}}} =
+             rpc(ctx, "colony.team.template.restore", %{templateId: id})
+
+    assert %{"ok" => %{"templates" => [%{"id" => ^id}]}} = rpc(ctx, "colony.team.templates", %{})
+  end
+
+  test "workbench team dissolution requires the coordinator and retains member sessions", ctx do
+    start_supervised!({Newbee.Collaboration.Coordinator, path: Path.join(ctx.root, "workbench-events.jsonl")})
+    member = %{ctx | sid: ctx.sid <> "-member"}
+    :ok = Newbee.Session.set_cwd(member.sid, ctx.root)
+    :ok = Newbee.Session.mark_created(member.sid)
+    assert %{"ok" => %{"group_id" => id}} = rpc(ctx, "group.create", %{title: "测试团队"})
+
+    assert %{"ok" => _} =
+             rpc(member, "group.member.add", %{groupId: id, actorSessionId: ctx.sid})
+
+    assert %{"error" => %{"code" => "forbidden_role"}} =
+             rpc(member, "group.delete", %{groupId: id, keepSessions: true})
+
+    [%{"revision" => revision}] = rpc(ctx, "team.workbench", %{})["ok"]["groups"]
+
+    assert %{"ok" => %{"task" => %{"task_id" => tid}}} =
+             rpc(ctx, "hive.task.create", %{
+               groupId: id,
+               title: "待取消任务",
+               expectedRevision: revision,
+               commandId: "create-regression-task",
+               acceptance: [%{"kind" => "file_exists", "path" => "result.txt"}]
+             })
+
+    assert %{"error" => %{"code" => "busy"}} = rpc(ctx, "group.delete", %{groupId: id, keepSessions: true})
+
+    active = rpc(ctx, "team.workbench", %{})["ok"]["queues"]["active"]
+
+    assert %{"action" => "cancel_hive_task", "target" => %{"revision" => latest}} =
+             Enum.find(active, &(&1["id"] == tid))
+
+    assert %{"ok" => %{"task" => %{"status" => "cancelled"}}} =
+             rpc(ctx, "hive.task.update", %{
+               groupId: id,
+               taskId: tid,
+               expectedRevision: latest,
+               commandId: "cancel-regression-task",
+               status: "cancelled"
+             })
+
+    assert %{"ok" => %{"deleted" => ^id, "members_deleted" => []}} =
+             rpc(ctx, "group.delete", %{groupId: id, keepSessions: true})
+
+    assert %{"ok" => %{"groups" => []}} = rpc(ctx, "team.workbench", %{})
+    assert member.sid in Newbee.Session.list()
+    assert ctx.sid in Newbee.Session.list()
+  end
+
   test "HTTP start → persist → review → apply → finalize → retry uses the same work and files", ctx do
     File.write!(Path.join(ctx.root, "export.txt"), "old\n")
     id = ready!(ctx, true)
     start_supervised!({Newbee.Collaboration.Coordinator, path: Path.join(ctx.root, "workbench-events.jsonl")})
-    assert [%{"id" => ^id, "state" => "review"}] = rpc(ctx, "team.workbench", %{})["ok"]["queues"]["attention"]
+    attention = rpc(ctx, "team.workbench", %{})["ok"]["queues"]["attention"]
+    assert %{"kind" => "conversation", "state" => "review"} = Enum.find(attention, &(&1["id"] == id))
     review = rpc(ctx, "conversation.work.review", %{workId: id})["ok"]["review"]
     assert review["file_count"] == 1
     assert review["files"] |> hd() |> Map.get("path") == "export.txt"
@@ -124,8 +224,8 @@ defmodule Newbee.Web.ConversationApiTest do
     assert File.read!(Path.join(ctx.root, "export.txt")) == "fixed\n"
     assert :ok = Store.restore()
     snapshot = rpc(ctx, "team.workbench", %{})["ok"]["queues"]
-    assert snapshot["attention"] == []
-    assert [%{"id" => ^id, "state" => "delivered"}] = snapshot["history"]
+    refute Enum.any?(snapshot["attention"], &(&1["id"] == id))
+    assert %{"kind" => "conversation", "state" => "delivered"} = Enum.find(snapshot["history"], &(&1["id"] == id))
 
     again =
       rpc(ctx, "conversation.work.apply", %{workId: id, patchSha256: review["patch_sha256"], requestId: "apply-1"})

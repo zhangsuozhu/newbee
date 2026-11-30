@@ -36,20 +36,43 @@ defmodule Newbee.Colony.Team do
     end
   end
 
-  @doc "全部模板（按创建时间排序）。"
-  def list_templates do
-    Store.all("team_templates") |> Enum.sort_by(& &1["created_at"])
+  @doc "列出可用模板，管理界面可选择同时返回已移除模板。"
+  def list_templates(opts \\ []) do
+    templates = Store.all("team_templates") |> Enum.sort_by(& &1["created_at"])
+    if opts[:include_archived], do: templates, else: Enum.reject(templates, &(&1["archived"] == true))
   end
 
-  @doc "取单个模板。"
+  @doc "取单个模板，现有项目和提案继续引用原模板。"
   def get_template(id), do: Store.get("team_templates", id)
+
+  def archive_template(id, archived) when is_boolean(archived) do
+    Store.update("team_templates", id, nil, fn template ->
+      if template["archived"] == true == archived,
+        do: {:ok, template},
+        else: {:ok, Map.merge(template, %{"archived" => archived, "updated_at" => now()})}
+    end)
+  end
+
+  defp active_template(id) do
+    case get_template(id) do
+      {:ok, %{"archived" => true}} -> {:error, "archived_template", "模板已移除，请先恢复"}
+      result -> result
+    end
+  end
 
   @doc "内置「产研团队」模板入库（幂等：同名 builtin 模板已存在则直接返回）。"
   def seed_builtin(actor \\ nil) do
     definition = TeamTemplate.product_team()
 
-    case Enum.find(list_templates(), &(&1["source"] == "builtin" and &1["name"] == definition["name"])) do
+    builtin =
+      Enum.find(
+        list_templates(include_archived: true),
+        &(&1["source"] == "builtin" and &1["name"] == definition["name"])
+      )
+
+    case builtin do
       nil -> save_template(definition, actor, "builtin")
+      %{"archived" => true} -> {:error, "archived_template", "模板已移除，请从「模板 → 已移除」恢复"}
       existing -> {:ok, existing}
     end
   end
@@ -319,7 +342,7 @@ defmodule Newbee.Colony.Team do
   def start_run(attrs, actor) when is_map(attrs) do
     goal = attrs["goal"] |> to_string() |> String.trim()
 
-    with {:ok, template} <- get_template(attrs["template_id"]),
+    with {:ok, template} <- active_template(attrs["template_id"]),
          :ok <- validate_goal(goal) do
       name = blank(attrs["name"]) || template["name"] <> " · " <> String.slice(goal, 0, 24)
 
