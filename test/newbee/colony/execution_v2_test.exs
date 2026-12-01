@@ -96,6 +96,19 @@ defmodule Newbee.Colony.ExecutionV2Test do
     assert Enum.any?(trace, &String.contains?(&1["text"], "正在处理"))
   end
 
+  test "receiver cannot acknowledge a delivery cancelled before local session binding", %{cid: cid} do
+    {:ok, _task} = Work.create(cid, %{"title" => "Cancelled delivery"})
+    [delivery] = Store.all("deliveries")
+    id = delivery["id"]
+    {:ok, _} = Store.update("deliveries", id, delivery["revision"], &{:ok, Map.put(&1, "status", "cancelled")})
+    state = %Newbee.Web.Session{sid: "late-receiver"}
+
+    assert {:reply, {:error, :stale_execution}, ^state} =
+             Newbee.Web.Session.handle_call({:colony_deliver, id, "request", []}, nil, state)
+
+    assert {:ok, %{"status" => "cancelled"}} = Store.get("deliveries", id)
+  end
+
   test "paused group prevents queued work from even booting a session", %{cid: cid, actor: actor} do
     {:ok, task} = Work.create(cid, %{"title" => "等待执行"})
     {:ok, _} = Control.set(cid, "colony", cid, "pause", actor_bee_id: actor)

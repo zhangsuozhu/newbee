@@ -12,6 +12,8 @@
     stop_work: ["停止任务", "结束这项工作并转入历史。已产生的会话与成果会保留。"],
     remove_work: ["移除记录", "从历史列表移到「已移除」。可恢复，原会话和项目文件会保留。"],
     restore_work: ["恢复记录"],
+    remove_run: ["移除项目", "未结束的项目任务会被取消，不再派发后续阶段。原会话、成果和项目文件会保留；已发生的改动不会撤回。可恢复项目记录，不会自动重启。"],
+    restore_run: ["恢复项目", "恢复到历史列表，不会重新派发任务。"],
     archive_template: ["移除模板", "移到「已移除」，可随时恢复。已有项目可继续运行。"],
     restore_template: ["恢复模板"],
     cancel_colony_task: ["取消任务", "结束该蜂群任务并转入历史。"],
@@ -47,7 +49,7 @@
     return globalThis.crypto?.randomUUID?.() || `workbench-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   }
 
-  function build({rpc, session, navigate, create, join, joinProject, createGroup, changed, renderAgain, showView, report, templates, refreshTemplates, templateDetails}) {
+  function build({rpc, session, navigate, create, join, joinProject, createGroup, changed, renderAgain, showView, report, templates, refreshTemplates, refreshRuns, templateDetails}) {
     let snapshot = null;
     let request = null;
     let bucket = "attention";
@@ -71,10 +73,11 @@
       return request;
     }
 
-    async function afterChange(templateChanged = false) {
+    async function afterChange(kind) {
       if (request) await request;
       const reload = [refresh()];
-      if (templateChanged) reload.push(refreshTemplates());
+      if (kind === "template") reload.push(refreshTemplates());
+      if (kind === "team") reload.push(refreshRuns());
       await Promise.allSettled(reload);
       if (changed) Promise.resolve().then(changed).catch(() => {});
     }
@@ -245,7 +248,7 @@
         feedback.textContent = "正在提交…";
         try {
           await createRecord(item, destination);
-          await afterChange(item.type === "template");
+          await afterChange(item.type);
           draft = null;
           const newQueue = item.type === "proposal" || item.type === "task";
           if (newQueue) { bucket = "active"; query = ""; }
@@ -276,6 +279,8 @@
         case "stop_work": return rpc("conversation.work.control", {...work, action: "stop"});
         case "remove_work": return rpc("conversation.work.delete", work);
         case "restore_work": return rpc("conversation.work.restore", work);
+        case "remove_run": return rpc("colony.team.run.remove", {colonyId, runId: item.id});
+        case "restore_run": return rpc("colony.team.run.restore", {colonyId, runId: item.id});
         case "archive_template": return rpc("colony.team.template.archive", {templateId: item.id});
         case "restore_template": return rpc("colony.team.template.restore", {templateId: item.id});
         case "cancel_colony_task": return rpc("colony.work.abandon", {colonyId, taskId: item.id});
@@ -295,8 +300,13 @@
       renderAgain();
       try {
         await runAction(item);
-        await afterChange(item.kind === "template");
+        await afterChange(item.kind);
         confirmAction = null;
+        if (item.kind === "team") {
+          bucket = item.action === "remove_run" ? "removed" : "history";
+          query = "";
+          showView("workbench");
+        }
         report(`已${actions[item.action][0]}`, "ok");
       } catch (e) {
         await refresh();
@@ -430,7 +440,14 @@
       return true;
     }
 
-    return {refresh, drawQueue, drawConnections, drawTemplates, drawTransient, openCreate, leaveTransient, confirmTeamAction,
+    function projectRemoveButton(run) {
+      return button(actions.remove_run[0], () => {
+        confirmAction = {item: {kind: "team", id: run.id, title: run.name, target: {colony_id: run.colony_id}, action: "remove_run"}};
+        renderAgain();
+      });
+    }
+
+    return {refresh, drawQueue, drawConnections, drawTemplates, drawTransient, openCreate, leaveTransient, confirmTeamAction, projectRemoveButton,
       isPending: () => pending, hasTransient: () => Boolean(draft || confirmAction),
       attention: () => snapshot ? (snapshot.counts.attention || 0) : null};
   }

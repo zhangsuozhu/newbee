@@ -34,7 +34,7 @@
   };
 
   const ROLE_ICON = { pm: "📋", ui: "🎨", arch: "🏗️", dev: "💻", qa: "🧪", main: "👑" };
-  const RUN_STATE = { active: "推进中", completed: "待你确认", halted: "已停下", closed: "已结束" };
+  const RUN_STATE = { active: "推进中", completed: "待你确认", halted: "已停下", stopped: "已停止", closed: "已结束" };
   const GATE = { review: "需验收", auto: "自动" };
 
   function h(tag, cls, text) {
@@ -310,6 +310,7 @@
     if (run.status === "completed") return h("span", "tp-pill tp-pill-review", "待你确认");
     if (run.status === "halted") return h("span", "tp-pill tp-pill-warn", "轮次用尽");
     if (run.status === "closed") return h("span", "tp-pill tp-pill-stop", "已结束");
+    if (run.status === "stopped") return h("span", "tp-pill tp-pill-stop", "已停止");
     if (run.current_status === "pending_review") return h("span", "tp-pill tp-pill-review", "待验收");
     if (run.current_status === "blocked") return h("span", "tp-pill tp-pill-warn", "受阻");
     return h("span", "tp-pill tp-pill-run", "推进中");
@@ -394,6 +395,7 @@
       view.addEventListener("click", () => openSession(cur.session_id));
       actions.append(view);
     }
+    if (workbench && !run.removed) actions.append(workbench.projectRemoveButton(run));
     wrap.append(actions);
 
     if (state.action && state.action.runId === run.id) {
@@ -898,7 +900,7 @@
       const busy = g.sessions.filter(s => s.status === "running" || s.status === "claimed").length;
       const head = document.createElement("div");
       head.className = "session-group-header tp-sgroup-head";
-      const stateTxt = g.run_status === "completed" ? "待确认" : g.run_status === "halted" ? "已停下" : g.run_status === "closed" ? "已结束" : ("第" + g.round + "轮");
+      const stateTxt = g.run_status === "active" ? `第${g.round}轮` : RUN_STATE[g.run_status] || "未知状态";
       head.innerHTML = '<button class="session-group-toggle" title="' + (collapsed ? "展开" : "收起") + '">' + (collapsed ? "▸" : "▾") + '</button><span class="tp-sgroup-hex">🐝</span><span class="session-group-title" title="' + escapeAttr(g.run_name) + '">' + escapeAttr(g.run_name) + '</span><span class="session-group-count">' + g.sessions.length + ' 会话</span>' + (busy ? '<span class="session-group-busy">● ' + busy + ' 运行中</span>' : "") + (g.needs_action ? '<span class="tp-sgroup-need">待处理</span>' : "") + '<span class="session-group-spacer"></span><span class="tp-sgroup-round">' + escapeAttr(stateTxt) + '</span><button class="tp-sgroup-manage" title="打开团队工作室管理该项目">管理</button>';
       head.onclick = (e) => {
         if (e.target.closest(".tp-sgroup-manage")) return;
@@ -933,6 +935,11 @@
         workbench = window.NewbeeTeamWorkbench.build({
           ...opts.workbench, rpc, report: toast, renderAgain: render, showView,
           templates: () => state.templates, refreshTemplates: fetchTemplates,
+          refreshRuns: async () => {
+            const [result] = await Promise.all([rpc("colony.team.runs", {}), loadSessionMap()]);
+            state.runs = result.runs || [];
+            opts.onMapUpdate?.();
+          },
           templateDetails: id => { state.templateId = id; render(); }
         });
       } else { state.tab = "runs"; }

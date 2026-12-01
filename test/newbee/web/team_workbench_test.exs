@@ -66,4 +66,32 @@ defmodule Newbee.Web.TeamWorkbenchTest do
     assert [%{state: "finished"}] = out.queues["history"]
     refute inspect(out) =~ "private"
   end
+
+  test "only the whole project determines whether a template run belongs in history" do
+    stage = row("stage", %{"status" => "done", "team_run_id" => "in-flight"})
+
+    runs =
+      Map.new(
+        [
+          {"in-flight", %{"status" => "active", "current_task_id" => "stage"}},
+          {"needs-confirmation", %{"status" => "completed"}},
+          {"delivered", %{"status" => "closed"}},
+          {"stopped", %{"status" => "stopped"}},
+          {"removed", %{"status" => "closed", "removed" => true}}
+        ],
+        fn {id, attrs} -> {id, row(id, attrs)} end
+      )
+
+    data = %{"tasks" => %{"stage" => stage}, "team_runs" => runs, "colonies" => %{}, "team_proposals" => %{}}
+    %{queues: queues} = TeamWorkbench.project(data, [], [])
+
+    assert [%{id: "in-flight", state: "working", action: "remove_run"}] = queues["active"]
+    assert [%{id: "needs-confirmation", state: "confirm", action: "remove_run"}] = queues["attention"]
+    assert [%{id: "removed", action: "restore_run"}] = queues["removed"]
+
+    assert Map.new(queues["history"], &{&1.id, {&1.state, &1.action}}) == %{
+             "delivered" => {"delivered", "remove_run"},
+             "stopped" => {"stopped", "remove_run"}
+           }
+  end
 end

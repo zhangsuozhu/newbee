@@ -308,7 +308,7 @@ defmodule Newbee.Colony.Runtime do
 
   defp send_local(pid, delivery, task) do
     with {:ok, prepared} <- prepare(delivery, task),
-         {:ok, _} <-
+         {:ok, dispatching} <-
            Store.update(
              "deliveries",
              delivery["id"],
@@ -339,7 +339,7 @@ defmodule Newbee.Colony.Runtime do
           Store.update(
             "deliveries",
             delivery["id"],
-            nil,
+            dispatching["revision"],
             &{:ok, Map.put(&1, "status", "pending")}
           )
 

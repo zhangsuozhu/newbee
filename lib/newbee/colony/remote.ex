@@ -74,7 +74,7 @@ defmodule Newbee.Colony.Remote do
       Store.update(
         "deliveries",
         delivery["id"],
-        nil,
+        delivery["revision"] || 0,
         &{:ok, Map.put(&1, "status", "remote_pending")}
       )
     else

@@ -315,3 +315,36 @@ test("侧栏解散快捷入口复用团队列表的确认和保留会话参数",
   assert.equal(changes[0].keepSessions, true);
   assert.equal(await panel.openTeamAction("hive", "g"), false);
 });
+
+
+test("模板项目从推进中移除，再恢复为历史记录，不触发开工", async () => {
+  let phase = "active";
+  const actions = [];
+  const run = {id: "run-acct", title: "记账小程序·持续优化", kind: "team", target: {colony_id: "project-colony"}};
+  const snapshot = () => ({
+    queues: { [phase]: [{...run, queue: phase,
+      state: phase === "active" ? "working" : phase === "removed" ? "removed" : "stopped",
+      action: phase === "removed" ? "restore_run" : "remove_run"}] },
+    counts: { [phase]: 1 }
+  });
+  const {body} = bootWorkbench({
+    "team.workbench": snapshot,
+    "colony.team.run.remove": payload => { actions.push(["remove", payload]); phase = "removed"; },
+    "colony.team.run.restore": payload => { actions.push(["restore", payload]); phase = "history"; },
+    "colony.team.run.start": () => { assert.fail("恢复记录不应开工"); }
+  });
+  await flush();
+  findByClass(body, "tw-filters").children.find(node => node.textContent.startsWith("推进中")).onclick();
+  assert.match(findByClass(body, "tw-row").textContent, /模板项目.*移除项目/);
+  findByClass(body, "tw-manage").onclick();
+  assert.match(body.textContent, /原会话、成果和项目文件会保留/);
+  assert.equal(actions.length, 0);
+  await findByClass(body, "tp-btn-danger").onclick();
+  assert.match(findByClass(body, "tw-row").textContent, /恢复项目/);
+  findByClass(body, "tw-manage").onclick();
+  await findByClass(body, "tp-btn-danger").onclick();
+  assert.match(findByClass(body, "tw-row").textContent, /已结束.*移除项目/);
+  assert.deepEqual(actions.map(([action, p]) => [action, p.runId, p.colonyId]), [
+    ["remove", run.id, "project-colony"], ["restore", run.id, "project-colony"]
+  ]);
+});

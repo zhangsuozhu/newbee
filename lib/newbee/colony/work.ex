@@ -516,6 +516,9 @@ defmodule Newbee.Colony.Work do
             # Retrying the same decision is safe: do not bump task revision or append another trace.
             {:ok, {:ok, honey}, data}
 
+          task["status"] == "cancelled" ->
+            {:error, "terminal", "工作已结束"}
+
           Newbee.Colony.Decomposition.project_step?(task) ->
             {:error, "project_check_required", "项目分项须通过独立文件验收，不能手动跳过"}
 
