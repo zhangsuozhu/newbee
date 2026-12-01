@@ -11,7 +11,7 @@ defmodule Newbee.Web.ColonyApi do
   alias Newbee.Colony.Engine
   alias Newbee.Colony.Work
 
-  @methods ~w(colony.list colony.bootstrap colony.create colony.rename colony.cwd colony.dissolve colony.view colony.drill colony.workspace.cleanup colony.bee.trail colony.bee.add colony.bee.conversation.new colony.bee.conversation.select colony.bee.conversation.rename colony.bee.conversation.delete colony.bee.remove colony.bee.leave colony.task.create colony.task.claim colony.task.transition colony.task.decompose colony.honey.add colony.honey.review colony.signal.emit colony.say colony.trace.list colony.capabilities colony.control colony.invite.create colony.remote.join colony.upload.session colony.work.revise colony.work.cwd colony.work.continue colony.work.submit colony.work.collaborate colony.work.flow colony.work.dismiss colony.work.restore colony.work.abandon colony.team.templates colony.team.template.save colony.team.template.seed colony.team.template.archive colony.team.template.restore colony.team.proposals colony.team.proposal.start colony.team.proposal.decide colony.team.proposal.retry colony.team.sessions colony.team.runs colony.team.run.start colony.team.run.view colony.team.run.review colony.team.run.finish colony.team.run.extend)
+  @methods ~w(colony.list colony.bootstrap colony.create colony.rename colony.cwd colony.dissolve colony.view colony.drill colony.workspace.cleanup colony.bee.trail colony.bee.add colony.bee.conversation.new colony.bee.conversation.select colony.bee.conversation.rename colony.bee.conversation.delete colony.bee.remove colony.bee.leave colony.task.create colony.task.claim colony.task.transition colony.task.decompose colony.honey.add colony.honey.review colony.signal.emit colony.say colony.trace.list colony.capabilities colony.control colony.invite.create colony.remote.join colony.upload.session colony.work.revise colony.work.cwd colony.work.continue colony.work.submit colony.work.collaborate colony.work.flow colony.work.dismiss colony.work.restore colony.work.abandon colony.team.templates colony.team.template.save colony.team.template.seed colony.team.template.archive colony.team.template.restore colony.team.proposals colony.team.proposal.start colony.team.proposal.decide colony.team.proposal.retry colony.team.sessions colony.team.runs colony.team.run.start colony.team.run.view colony.team.run.review colony.team.run.finish colony.team.run.extend colony.team.run.remove colony.team.run.restore)
 
   @doc "dispatch/2 返回 {:ok, value} | {:error, code, message}。"
   def dispatch("colony.invite.redeem", p),
@@ -331,11 +331,11 @@ defmodule Newbee.Web.ColonyApi do
   # ── 团队模板（colony.team.*）：模板是全局资产；提案/运行绑定蜂群 ──
   defp team_methods,
     do:
-      ~w(colony.team.templates colony.team.template.save colony.team.template.seed colony.team.template.archive colony.team.template.restore colony.team.proposals colony.team.proposal.start colony.team.proposal.decide colony.team.proposal.retry colony.team.sessions colony.team.runs colony.team.run.start colony.team.run.view colony.team.run.review colony.team.run.finish colony.team.run.extend)
+      ~w(colony.team.templates colony.team.template.save colony.team.template.seed colony.team.template.archive colony.team.template.restore colony.team.proposals colony.team.proposal.start colony.team.proposal.decide colony.team.proposal.retry colony.team.sessions colony.team.runs colony.team.run.start colony.team.run.view colony.team.run.review colony.team.run.finish colony.team.run.extend colony.team.run.remove colony.team.run.restore)
 
   defp team_owner_methods,
     do:
-      ~w(colony.team.template.save colony.team.template.seed colony.team.template.archive colony.team.template.restore colony.team.proposal.start colony.team.proposal.decide colony.team.proposal.retry colony.team.run.start colony.team.run.review colony.team.run.finish colony.team.run.extend)
+      ~w(colony.team.template.save colony.team.template.seed colony.team.template.archive colony.team.template.restore colony.team.proposal.start colony.team.proposal.decide colony.team.proposal.retry colony.team.run.start colony.team.run.review colony.team.run.finish colony.team.run.extend colony.team.run.remove colony.team.run.restore)
 
   # 提案/运行对象归属校验：wire 参数 proposalId/runId 必须属于当前蜂群（模板全局，不校验归属）。
   defp team_scope_check(method, p) do
@@ -349,7 +349,7 @@ defmodule Newbee.Web.ColonyApi do
           _ -> {:error, "not_found", "提案不存在"}
         end
 
-      method in ~w(colony.team.run.view colony.team.run.review colony.team.run.finish colony.team.run.extend) and
+      method in ~w(colony.team.run.view colony.team.run.review colony.team.run.finish colony.team.run.extend colony.team.run.remove colony.team.run.restore) and
           is_binary(p["runId"]) ->
         case Newbee.Colony.Team.get_run(p["runId"]) do
           {:ok, %{"colony_id" => ^cid}} -> :ok
@@ -427,6 +427,11 @@ defmodule Newbee.Web.ColonyApi do
 
       "colony.team.run.finish" ->
         with {:ok, run} <- Team.finish(p["runId"], p["decision"], actor, p["note"]),
+             do: {:ok, %{"run" => run}}
+
+      method when method in ~w(colony.team.run.remove colony.team.run.restore) ->
+        with {:ok, id} <- need(p, "runId"),
+             {:ok, run} <- Team.set_run_removed(id, method == "colony.team.run.remove", actor),
              do: {:ok, %{"run" => run}}
 
       "colony.team.run.extend" ->

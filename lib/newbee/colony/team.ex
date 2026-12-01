@@ -8,9 +8,9 @@ defmodule Newbee.Colony.Team do
   所有推进都是幂等的：同一成果/同一任务重复回调不会重复建任务或重复计轮。
   """
 
-  alias Newbee.Colony.{Store, Engine, Work, Task, Bee, Id, Trace, TeamTemplate}
+  alias Newbee.Colony.{Bee, Control, Engine, Id, Store, Task, TeamTemplate, Trace, Work}
 
-  @statuses ~w(active completed halted)
+  @statuses ~w(active completed halted stopped closed)
 
   @doc "运行状态枚举。"
   def statuses, do: @statuses
@@ -415,6 +415,7 @@ defmodule Newbee.Colony.Team do
     Store.all("team_runs")
     |> then(fn all -> if cid, do: Enum.filter(all, &(&1["colony_id"] == cid)), else: all end)
     |> Enum.sort_by(& &1["created_at"], :desc)
+    |> Enum.reject(&(&1["removed"] == true))
     |> Enum.map(&run_summary/1)
   end
 
@@ -423,7 +424,7 @@ defmodule Newbee.Colony.Team do
   返回 [%{run_id, run_name, run_status, round, colony_id, sessions: [%{session_id, role, role_name, stage, stage_name, status, task_id}]}]。
   """
   def session_map do
-    runs = Store.all("team_runs")
+    runs = Enum.reject(Store.all("team_runs"), &(&1["removed"] == true))
     convs = Store.all("conversations")
     bees = Map.new(Store.all("bees"), &{&1["id"], &1})
     tasks = Map.new(Store.all("tasks"), &{&1["id"], &1})
@@ -481,6 +482,7 @@ defmodule Newbee.Colony.Team do
     needs =
       cond do
         run["status"] in ["completed", "halted"] -> true
+        run["status"] in ["closed", "stopped"] -> false
         task && task["status"] == "pending_review" -> true
         task && task["status"] == "blocked" -> true
         true -> false
@@ -493,6 +495,89 @@ defmodule Newbee.Colony.Team do
 
   @doc "取单个运行。"
   def get_run(id), do: Store.get("team_runs", id)
+
+  @doc "Remove a project and stop future work, or restore its record without restarting execution."
+  def set_run_removed(id, removed, actor) when is_boolean(removed) do
+    Store.transaction(fn data ->
+      with {:ok, run} <- Map.fetch(data["team_runs"], id),
+           {:ok, colony} <- Map.fetch(data["colonies"], run["colony_id"]),
+           :ok <- Control.authorize(colony, actor) do
+        already_removed = run["removed"] == true
+
+        if already_removed == removed do
+          {:ok, {:ok, run}, data}
+        else
+          data = if removed, do: cancel_run_work(data, run), else: data
+          status = if removed and run["status"] != "closed", do: "stopped", else: run["status"]
+
+          next =
+            run
+            |> Map.merge(%{"status" => status, "removed" => removed, "updated_at" => now()})
+            |> Map.update("revision", 1, &(&1 + 1))
+
+          {data, _entry} =
+            data
+            |> put_in(["team_runs", id], next)
+            |> put_entry(
+              Trace.entry(%{
+                "colony_id" => run["colony_id"],
+                "bee_id" => actor,
+                "type" => "lifecycle",
+                "text" => if(removed, do: "已移除项目记录；会话和成果保留", else: "已恢复项目记录"),
+                "data" => %{"team_run_id" => id, "action" => if(removed, do: "remove_run", else: "restore_run")}
+              })
+            )
+
+          {:ok, {:ok, next}, data}
+        end
+      else
+        :error -> {:error, :not_found}
+        error -> error
+      end
+    end)
+  end
+
+  # Follow this run's stages and their descendants, not unrelated work in the same colony.
+  defp cancel_run_work(data, run) do
+    tasks = Enum.filter(Map.values(data["tasks"]), &(&1["colony_id"] == run["colony_id"]))
+    roots = Enum.filter(tasks, &(&1["team_run_id"] == run["id"] or &1["id"] == run["current_task_id"]))
+    children = Enum.group_by(tasks, &(&1["parent_task_id"] || &1["workflow_root"]))
+    ids = collect_run_tasks(roots, children, MapSet.new())
+
+    cancelled =
+      for task <- tasks,
+          MapSet.member?(ids, task["id"]),
+          {:ok, stopped} <- [Task.transition(task, "cancel")],
+          into: %{} do
+        {task["id"],
+         Map.merge(stopped, %{
+           "waiting_for" => nil,
+           "question" => nil,
+           "resume_needed" => false,
+           "next_step" => "项目已停止；已有会话、成果和改动保留。"
+         })}
+      end
+
+    deliveries =
+      Map.new(data["deliveries"], fn {id, delivery} ->
+        if MapSet.member?(ids, delivery["task_id"]) and
+             delivery["status"] in ~w(pending remote_pending dispatching accepted paused held) do
+          {id, delivery |> Map.put("status", "cancelled") |> Map.update("revision", 1, &(&1 + 1))}
+        else
+          {id, delivery}
+        end
+      end)
+
+    %{data | "tasks" => Map.merge(data["tasks"], cancelled), "deliveries" => deliveries}
+  end
+
+  defp collect_run_tasks([], _children, seen), do: seen
+
+  defp collect_run_tasks([%{"id" => id} | remaining], children, seen) do
+    if MapSet.member?(seen, id),
+      do: collect_run_tasks(remaining, children, seen),
+      else: collect_run_tasks(Map.get(children, id, []) ++ remaining, children, MapSet.put(seen, id))
+  end
 
   @doc "按蜂群找运行（一个项目蜂群一个运行）。"
   def run_for_colony(cid) do
@@ -547,21 +632,19 @@ defmodule Newbee.Colony.Team do
         {:ok, honey} ->
           result =
             Store.transaction(fn data ->
-              run = get_in(data, ["team_runs", run_id])
-              stage = Enum.at(run["template"]["stages"], run["stage_index"])
-              entry = history_entry(run, stage, task, honey, verdict, note, actor)
-              run = Map.update!(run, "history", &(&1 ++ [entry]))
-              previous_task_id = run["current_task_id"]
+              latest = get_in(data, ["team_runs", run_id])
 
-              run =
-                if verdict == "accept" do
-                  advance_run(run, honey)
-                else
-                  rework_run(run, note)
-                end
-
-              run = Map.merge(run, %{"revision" => run["revision"] + 1, "updated_at" => now()})
-              {:ok, {:ok, run, previous_task_id}, put_in(data, ["team_runs", run_id], run)}
+              if latest["status"] == "active" and latest["revision"] == run["revision"] and
+                   latest["current_task_id"] == task["id"] do
+                stage = Enum.at(latest["template"]["stages"], latest["stage_index"])
+                entry = history_entry(latest, stage, task, honey, verdict, note, actor)
+                latest = Map.update!(latest, "history", &(&1 ++ [entry]))
+                latest = if verdict == "accept", do: advance_run(latest, honey), else: rework_run(latest, note)
+                latest = Map.merge(latest, %{"revision" => latest["revision"] + 1, "updated_at" => now()})
+                {:ok, {:ok, latest, task["id"]}, put_in(data, ["team_runs", run_id], latest)}
+              else
+                {:error, "conflict", "项目状态已变化，请刷新"}
+              end
             end)
 
           case result do
@@ -599,7 +682,7 @@ defmodule Newbee.Colony.Team do
           {:error, "invalid_phase", "项目还没有走完全部阶段"}
 
         decision == "complete" ->
-          Store.update("team_runs", run_id, nil, fn current ->
+          Store.update("team_runs", run_id, run["revision"] || 0, fn current ->
             {:ok,
              Map.merge(current, %{
                "status" => "closed",
@@ -614,7 +697,7 @@ defmodule Newbee.Colony.Team do
 
         true ->
           with {:ok, run} <-
-                 Store.update("team_runs", run_id, nil, fn current ->
+                 Store.update("team_runs", run_id, run["revision"] || 0, fn current ->
                    {:ok,
                     Map.merge(current, %{
                       "status" => "active",
@@ -641,7 +724,7 @@ defmodule Newbee.Colony.Team do
       feedback = run["last_feedback"] || "轮次预算已提高，请针对上轮反馈继续修复。"
 
       with {:ok, run} <-
-             Store.update("team_runs", run_id, nil, fn current ->
+             Store.update("team_runs", run_id, run["revision"] || 0, fn current ->
                template = Map.update!(current["template"], "max_rounds", &(&1 + extra_rounds))
 
                {:ok,

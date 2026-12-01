@@ -71,14 +71,18 @@ defmodule Newbee.Web.TeamWorkbench do
           current = tasks[run["current_task_id"]] || %{}
 
           state =
-            case run["status"] do
-              "closed" -> "delivered"
-              "completed" -> "confirm"
-              "halted" -> "blocked"
-              _ -> task_state(current)
+            cond do
+              run["removed"] == true -> "removed"
+              run["status"] == "closed" -> "delivered"
+              run["status"] == "stopped" -> "stopped"
+              run["status"] == "completed" -> "confirm"
+              run["status"] == "halted" or current["status"] == "cancelled" -> "blocked"
+              current["status"] == "done" -> "working"
+              true -> task_state(current)
             end
 
-          row("team", run, state, %{colony_id: run["colony_id"]})
+          action = if state == "removed", do: "restore_run", else: "remove_run"
+          row("team", run, state, %{colony_id: run["colony_id"]}, action)
         end) ++
         Enum.flat_map(proposals, fn proposal ->
           case proposal["status"] do

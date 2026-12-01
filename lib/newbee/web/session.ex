@@ -1721,21 +1721,24 @@ defmodule Newbee.Web.Session do
         {:reply, {:error, :queue_full}, st}
 
       true ->
-        item = if images == [], do: make_user_text_item(text, id), else: make_user_images_item(images, text, id)
-        {next, _item, fresh} = enqueue_item(st, item)
-
         receipt =
-          Newbee.Colony.Store.update("deliveries", id, nil, fn delivery ->
-            {:ok,
-             Map.merge(delivery, %{
-               "status" => "accepted",
-               "accepted_at" => System.system_time(:millisecond),
-               "session_id" => st.sid
-             })}
+          Newbee.Colony.Store.update("deliveries", id, nil, fn
+            %{"status" => "cancelled"} ->
+              {:error, :stale_execution}
+
+            delivery ->
+              {:ok,
+               Map.merge(delivery, %{
+                 "status" => "accepted",
+                 "accepted_at" => System.system_time(:millisecond),
+                 "session_id" => st.sid
+               })}
           end)
 
         case receipt do
           {:ok, delivery} ->
+            item = if images == [], do: make_user_text_item(text, id), else: make_user_images_item(images, text, id)
+            {next, _item, fresh} = enqueue_item(st, item)
             trace_colony_acceptance(delivery)
             next = %{next | colony_seen: MapSet.put(next.colony_seen, id)}
             {:reply, :ok, if(fresh, do: dispatch_pending(next), else: next)}
