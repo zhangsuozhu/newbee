@@ -19,6 +19,7 @@ defmodule Newbee.Agent.Loop do
             steps: 0,
             session: nil,
             progress: nil,
+            done_supervisor: nil,
             goal: nil,
             auto_antibodies: false,
             error_sigs: %{},
@@ -239,6 +240,29 @@ defmodule Newbee.Agent.Loop do
 
     # 进度监控（LLM-as-a-Verifier 落地）：每 every 步对轨迹前缀打连续分，
     # 停滞时注入干预提醒。client 默认走 model.json 的 verifier role（无则回退 default）。
+    # 监督裁决（done 守卫）：done 后先问监督模型是否完成；说继续则注入其指令续跑。
+    done_supervisor =
+      case Keyword.get(opts, :done_supervisor, false) do
+        false ->
+          nil
+
+        true ->
+          %{
+            client: Newbee.LLM.Config.client_for("verifier"),
+            complete_fn: nil,
+            max_rejects: 3,
+            rejects: 0
+          }
+
+        p when is_map(p) or is_list(p) ->
+          %{
+            client: Map.get(p, :client) || Newbee.LLM.Config.client_for("verifier"),
+            complete_fn: Map.get(p, :complete_fn),
+            max_rejects: Map.get(p, :max_rejects, 3),
+            rejects: 0
+          }
+      end
+
     progress =
       case Keyword.get(opts, :progress, false) do
         false ->
@@ -349,6 +373,7 @@ defmodule Newbee.Agent.Loop do
        client_fun: client_fun,
        session: session,
        progress: progress,
+       done_supervisor: done_supervisor,
        auto_antibodies: Keyword.get(opts, :auto_antibodies, false),
        advisor: advisor,
        advisor_client: advisor,
@@ -1883,14 +1908,33 @@ defmodule Newbee.Agent.Loop do
 
         case final_check(state) do
           {:done, state} ->
-            done_msg =
-              %{"role" => "assistant", "content" => summary, "done" => true, "_usage" => state.usage}
-              |> then(fn m -> if next_steps, do: Map.put(m, "next_steps", next_steps), else: m end)
+            case supervisor_verdict(state, summary) do
+              {:continue, instruction} ->
+                sup = state.done_supervisor
+                state = %{state | done_supervisor: %{sup | rejects: sup.rejects + 1}}
 
-            state = push_msg(state, tool_msg)
-            state = push_msg(state, done_msg)
-            payload = if next_steps, do: {:done, summary, next_steps}, else: {:done, summary}
-            {:halt, {:halt, payload, state}}
+                state =
+                  state
+                  |> push_msg(tool_msg)
+                  |> inject_prompt(%{"role" => "user", "content" => supervisor_reminder(instruction)}, %{
+                    source: "done_supervisor",
+                    reason: "监督者判未完成，注入下一步续跑",
+                    timing: "current_turn_retry",
+                    instruction: instruction
+                  })
+
+                {:cont, {:cont, state}}
+
+              _approve_or_skip ->
+                done_msg =
+                  %{"role" => "assistant", "content" => summary, "done" => true, "_usage" => state.usage}
+                  |> then(fn m -> if next_steps, do: Map.put(m, "next_steps", next_steps), else: m end)
+
+                state = push_msg(state, tool_msg)
+                state = push_msg(state, done_msg)
+                payload = if next_steps, do: {:done, summary, next_steps}, else: {:done, summary}
+                {:halt, {:halt, payload, state}}
+            end
 
           {:retry, state, reminder} ->
             emit(state, {:final_check_low, state.progress.final_score})
@@ -2914,6 +2958,111 @@ defmodule Newbee.Agent.Loop do
 
   defp normalize_next_options(opts) when is_list(opts), do: opts
   defp normalize_next_options(_), do: []
+
+  # ── done 监督裁决（独立于 progress 终局打分）──
+  # done 后问监督模型：任务是否完成、还剩什么、下一步该干什么。
+  # 返回 :approve（放行 done）| {:continue, instruction}（注入续跑）| :skip（未启用/异常/耗尽，放行）。
+  defp supervisor_verdict(%{done_supervisor: nil} = _state, _summary), do: :skip
+
+  defp supervisor_verdict(state, summary) do
+    sup = state.done_supervisor
+
+    if sup.rejects >= sup.max_rejects do
+      Newbee.DebugLog.log(:turn, "done supervisor exhausted after #{sup.rejects} rejects; letting done through")
+      :skip
+    else
+      verdict = ask_supervisor(sup, state, summary)
+      Newbee.DebugLog.log(:turn, "done supervisor verdict=#{inspect(verdict)}")
+
+      case verdict do
+        {:continue, instruction} ->
+          emit(state, {:done_supervisor_continue, instruction})
+          {:continue, instruction}
+
+        :approve ->
+          emit(state, {:done_supervisor_approve, summary})
+          :approve
+
+        _other ->
+          :skip
+      end
+    end
+  rescue
+    e ->
+      Newbee.DebugLog.log(:turn, "done supervisor failed " <> inspect(e))
+      :skip
+  end
+
+  defp ask_supervisor(sup, state, summary) do
+    task = build_task(state.messages)
+    traj = build_traj(state.messages)
+    ledger = ledger_excerpt(state)
+
+    prompt =
+      "你是监督者。下面是用户任务、执行轨迹摘要、待审总结与账本摘录。" <>
+        "判断是否真的完成：若仍有应做未做、未提交/未合入、验收未做或证据不足，必须判继续并明确下一步该干什么。" <>
+        "只按下面格式回复，两行，不要加其他文字：\n" <>
+        "VERDICT: done   （或 VERDICT: continue）\n" <>
+        "NEXT: <继续时写明下一步唯一要做的事；完成时可写空>\n\n" <>
+        "任务：#{task}\n轨迹：#{traj}\n总结：#{summary}\n账本：#{ledger}"
+
+    messages = [%{"role" => "user", "content" => prompt}]
+    opts = [max_tokens: 512]
+
+    result =
+      if sup.complete_fn do
+        sup.complete_fn.(sup.client, messages, opts)
+      else
+        Newbee.LLM.Client.complete(sup.client, messages, opts)
+      end
+
+    case result do
+      {:ok, text, _usage} -> parse_supervisor_verdict(text)
+      {:ok, text} -> parse_supervisor_verdict(text)
+      other -> {:error, other}
+    end
+  rescue
+    e -> {:error, e}
+  end
+
+  defp parse_supervisor_verdict(text) when is_binary(text) do
+    cond do
+      Regex.match?(~r/VERDICT:\s*done/i, text) ->
+        :approve
+
+      Regex.match?(~r/VERDICT:\s*continue/i, text) ->
+        instruction =
+          case Regex.run(~r/NEXT:\s*(.+)/i, text) do
+            [_, s] -> String.trim(s)
+            _ -> ""
+          end
+
+        if instruction == "",
+          do: {:continue, "监督者判继续但未给出 NEXT；请对照任务与账本列出所有未完成项，逐项做完后再 done。"},
+          else: {:continue, instruction}
+
+      true ->
+        {:error, :unparseable}
+    end
+  end
+
+  defp parse_supervisor_verdict(_), do: {:error, :unparseable}
+
+  defp ledger_excerpt(state) do
+    session_id = state.session && state.session.id
+
+    if session_id && Newbee.Tools.JSpace.exists?(session_id) do
+      (Newbee.Tools.JSpace.read(session_id) || "") |> String.slice(0, 2000)
+    else
+      ""
+    end
+  end
+
+  defp supervisor_reminder(instruction) do
+    "[监督裁决] 你的 done 被监督者拦下，任务未完成。请按监督者的下一步继续执行，不要再次只写计划就停。" <>
+      "本轮必须以工具调用结尾，除非再次调用 done；若再次 done，监督者会复审。" <>
+      "监督者指令：#{instruction}"
+  end
 
   defp final_check(%{progress: nil} = state), do: {:done, state}
 

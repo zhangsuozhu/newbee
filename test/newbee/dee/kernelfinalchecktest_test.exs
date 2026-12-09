@@ -136,4 +136,94 @@ defmodule Newbee.Agent.LoopFinalCheckTest do
     GenServer.stop(kernel)
     GenServer.stop(ev)
   end
+
+  defp supervisor(script) do
+    {:ok, agent} = Agent.start_link(fn -> script end)
+
+    fn _client, _msgs, _opts ->
+      case Agent.get_and_update(agent, fn
+             [v | rest] -> {v, rest}
+             [] -> {nil, []}
+           end) do
+        text when is_binary(text) -> {:ok, text, %{usage: %{}}}
+        _ -> {:error, :exhausted}
+      end
+    end
+  end
+
+  test "监督判继续：拦下 done，注入监督指令续跑，复审通过才完成" do
+    Newbee.Bus.subscribe()
+    {:ok, ev} = Evaluator.start(mode: :local)
+
+    {:ok, kernel} =
+      Loop.start_link(
+        client: %{},
+        evaluator: ev,
+        session: false,
+        client_fun:
+          scripted([
+            fn _m, _o -> {:ok, done_msg("hasty"), %{}} end,
+            fn _m, _o -> {:ok, done_msg("really done"), %{}} end
+          ]),
+        done_supervisor: %{
+          client: :fake,
+          max_rejects: 3,
+          complete_fn:
+            supervisor([
+              "VERDICT: continue
+NEXT: 先跑真实回归再 done",
+              "VERDICT: done
+NEXT: "
+            ])
+        }
+      )
+
+    assert {:done, "really done"} = Loop.submit(kernel, "task")
+    assert_received {:newbee_event, :done_supervisor_continue, {:done_supervisor_continue, instruction}}
+    assert instruction =~ "真实回归"
+    assert_received {:newbee_event, :done_supervisor_approve, {:done_supervisor_approve, "really done"}}
+
+    GenServer.stop(kernel)
+    GenServer.stop(ev)
+  end
+
+  test "监督判完成：直接放行，不注入续跑" do
+    {:ok, ev} = Evaluator.start(mode: :local)
+
+    {:ok, kernel} =
+      Loop.start_link(
+        client: %{},
+        evaluator: ev,
+        session: false,
+        client_fun: scripted([fn _m, _o -> {:ok, done_msg("ok"), %{}} end]),
+        done_supervisor: %{
+          client: :fake,
+          complete_fn: supervisor(["VERDICT: done
+NEXT: "])
+        }
+      )
+
+    assert {:done, "ok"} = Loop.submit(kernel, "task")
+
+    GenServer.stop(kernel)
+    GenServer.stop(ev)
+  end
+
+  test "监督异常或耗尽不阻塞完成" do
+    {:ok, ev} = Evaluator.start(mode: :local)
+
+    {:ok, kernel} =
+      Loop.start_link(
+        client: %{},
+        evaluator: ev,
+        session: false,
+        client_fun: scripted([fn _m, _o -> {:ok, done_msg("ok"), %{}} end]),
+        done_supervisor: %{client: :fake, complete_fn: fn _c, _m, _o -> {:error, :timeout} end}
+      )
+
+    assert {:done, "ok"} = Loop.submit(kernel, "task")
+
+    GenServer.stop(kernel)
+    GenServer.stop(ev)
+  end
 end
