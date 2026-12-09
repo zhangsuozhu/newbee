@@ -172,12 +172,25 @@ defmodule Newbee.Colony.Control do
 
   def blocked_session?(sid) when is_binary(sid) do
     case binding(sid) do
-      nil -> false
-      b -> blocked?(b["colony_id"], b["bee_id"], b["task_id"]) or stale_execution?(b["task_id"])
+      nil ->
+        false
+
+      b ->
+        execution_blocked?(b)
     end
   end
 
   def blocked_session?(_), do: false
+
+  # A finished bound task must not strand foreground input: terminal work is
+  # no longer executing, so only colony/bee gates (via blocked?/3 without the
+  # task id) and a stale non-conversation delivery can hold the session.
+  # Conversation tasks are fenced by delivery_current?/1 instead.
+  defp execution_blocked?(binding) do
+    blocked?(binding["colony_id"], binding["bee_id"]) or
+      stale_execution?(binding["task_id"])
+  end
+
   defp stale_execution?(nil), do: false
 
   defp stale_execution?(tid) do
