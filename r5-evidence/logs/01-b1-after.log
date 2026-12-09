@@ -1,0 +1,7 @@
+own READGUARD=ok WRITEGUARD=ok SHOW=SNAPSHOT PATH=README.md
+deps-read READGUARD=ok WRITEGUARD=err:out_of_bounds SHOW=SNAPSHOT PATH=deps/demo/lib/demo.ex
+build-read READGUARD=ok WRITEGUARD=err:out_of_bounds SHOW=RAISED:File.Error PATH=_build/test/lib/demo/ebin/x.beam
+deps-escape READGUARD=err:out_of_bounds WRITEGUARD=err:out_of_bounds SHOW=RAISED:Newbee.Tools.Edit.RejectError PATH=deps/../escaped.txt
+outside READGUARD=err:out_of_bounds WRITEGUARD=err:out_of_bounds SHOW=RAISED:Newbee.Tools.Edit.RejectError PATH=../escaped.txt
+WRITE_THROUGH_DEPS=RAISED:ArgumentError UNCHANGED=true
+CLEANED=true

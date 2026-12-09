@@ -115,25 +115,110 @@ defmodule Newbee.Colony.Workspace do
   # The snapshot is the current source (including dirty/untracked files), not only HEAD.
   # Checkout the index without touching files, then overlay that snapshot. No commit or push.
   defp attach_git(snapshot, source) do
-    case git(source, ["rev-parse", "--verify", "HEAD"]) do
-      {:ok, ref} ->
-        ref = String.trim(ref)
-        path = snapshot["path"]
-        backup = path <> ".source"
+    case source_repo(source) do
+      {:ok, ref} -> do_attach_git(snapshot, source, ref)
+      :not_git -> {:ok, snapshot}
+      {:no_commit, top} -> {:ok, block_git(snapshot, top, "source_repo_has_no_commits")}
+      {:foreign_repo, top} -> {:ok, block_git(snapshot, top, "source_is_not_a_git_root")}
+    end
+  end
 
-        with :ok <- File.rename(path, backup),
-             {:ok, _} <- git(source, ["worktree", "add", "--detach", "--no-checkout", path, ref]),
-             {:ok, _} <- git(path, ["reset", "--mixed", ref]),
-             {:ok, files} <- File.ls(backup),
-             :ok <- copy_source(files, backup, path) do
-          File.rm_rf(backup)
-          {:ok, Map.merge(snapshot, %{"kind" => "git_worktree", "git_base" => ref})}
-        else
-          error -> {:error, "workspace_git_failed", "创建工作树失败；原始快照保留在 #{backup}：#{inspect(error)}"}
+  # 源项目必须**本身**就是 git 仓的根：`git -C <dir> rev-parse` 会向上查找，
+  # 用户项目放在别人的仓里时会被误判成 git 源，于是 worktree 注册到祖先仓、
+  # reset 把祖先的文件铺进工作区（R4P-04）。用 --show-toplevel 做归属校验。
+  #
+  # 三种"是仓根「但没提交」"的情形必须分开处理，否则会退化成"工作区里的 git 命令
+  # 打到源项目上"：`git init` 后还没 commit 的项目就是这一种（自审 D-B：实测工作区
+  # 的 `git add -A` 直接改到了源项目的索引）。判据是 toplevel 是不是源目录，与 HEAD 无关。
+  defp source_repo(source) do
+    case git(source, ["rev-parse", "--show-toplevel"]) do
+      {:ok, top} ->
+        top = String.trim(top)
+
+        cond do
+          not same_path?(top, source) ->
+            {:foreign_repo, top}
+
+          true ->
+            case git(source, ["rev-parse", "--verify", "HEAD"]) do
+              {:ok, ref} -> {:ok, String.trim(ref)}
+              _ -> {:no_commit, top}
+            end
         end
 
-      {:error, _} ->
-        {:ok, snapshot}
+      _ ->
+        :not_git
+    end
+  end
+
+  # 保留文件系统副本，并写一个指向不存在位置的 `.git` 占位，阻断工作区内 git
+  # 向上穿透到源项目/祖先仓。没有它，工作区里的 `git add/reset` 会静默作用在源项目上。
+  defp block_git(snapshot, top, reason) do
+    _ = File.write(Path.join(snapshot["path"], ".git"), "gitdir: /nonexistent/newbee-foreign-repo\n")
+
+    Map.put(snapshot, "git_bind", %{"kind" => "blocked", "ancestor" => top, "reason" => reason})
+  end
+
+  defp same_path?(left, right), do: resolved_path(left) == resolved_path(right)
+
+  # 项目路径常是符号链接；字符串比较会把同一个目录判成两个。
+  # arch 的方案写的是"去掉 fork readlink -f"，但落地的补丁里还留着它：
+  # macOS/BSD 的 `readlink` 没有 `-f`，fork 失败就退化成字符串比较，真实仓会被误判成
+  # foreign → 白建文件系统副本 + git 命令被阻断（正是 R3 D1 的缺陷类）。
+  # 这里不 fork：纯 Elixir 逐段展开符号链接，缺失尾段按字面保留（realpath -m 语义）。
+  defp resolved_path(path) do
+    segs =
+      path
+      |> Path.expand()
+      |> Path.split()
+      |> Enum.reject(&(&1 in ["/", "", "."]))
+
+    "/" <> Enum.join(walk_segments(segs, [], 0), "/")
+  end
+
+  defp walk_segments([], acc, _hops), do: acc
+  # 展开次数上限：环与超长链一律按"不可判定"处理，退化成已解析前缀而不是抛异常。
+  defp walk_segments(_segs, acc, hops) when hops > 40, do: acc
+  defp walk_segments([".." | rest], acc, hops), do: walk_segments(rest, Enum.drop(acc, -1), hops)
+
+  defp walk_segments([seg | rest], acc, hops) do
+    candidate = "/" <> Enum.join(acc ++ [seg], "/")
+
+    case File.lstat(candidate) do
+      {:ok, %File.Stat{type: :symlink}} ->
+        target = File.read_link!(candidate)
+        segs = target |> Path.split() |> Enum.reject(&(&1 in ["/", "", "."]))
+        base = if Path.type(target) == :absolute, do: [], else: acc
+        walk_segments(segs ++ rest, base, hops + 1)
+
+      {:error, :enoent} ->
+        # 缺失段之下不可能再出现符号链接；剩下的按字面折叠。弹回去的父段都已在 acc 里
+        # 被解析过，所以这里的 `..` 不会重新引入逃逸。
+        Enum.reduce(rest, acc ++ [seg], fn
+          "..", a -> Enum.drop(a, -1)
+          s, a -> a ++ [s]
+        end)
+
+      _ ->
+        walk_segments(rest, acc ++ [seg], hops)
+    end
+  end
+
+  defp do_attach_git(snapshot, source, ref) do
+    ref = String.trim(ref)
+    path = snapshot["path"]
+    backup = path <> ".source"
+
+    with :ok <- File.rename(path, backup),
+         {:ok, _} <- git(source, ["worktree", "add", "--detach", "--no-checkout", path, ref]),
+         {:ok, _} <- git(path, ["reset", "--mixed", ref]),
+         {:ok, files} <- File.ls(backup),
+         :ok <- copy_source(files, backup, path) do
+      File.rm_rf(backup)
+      {:ok, Map.merge(snapshot, %{"kind" => "git_worktree", "git_base" => ref})}
+    else
+      error ->
+        {:error, "workspace_git_failed", "创建工作树失败；原始快照保留在 " <> backup <> "：" <> inspect(error)}
     end
   end
 

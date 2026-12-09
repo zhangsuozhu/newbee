@@ -1,0 +1,122 @@
+TAP version 13
+# Subtest: R2P-05：localStorage 里的坏值不能让 window.NewbeeTeamPanel 消失
+ok 1 - R2P-05：localStorage 里的坏值不能让 window.NewbeeTeamPanel 消失
+  ---
+  duration_ms: 7.299733
+  type: 'test'
+  ...
+# Subtest: R2P-05 反向：坏值下的导出与正常值一致（open() 可用不抛错）
+ok 2 - R2P-05 反向：坏值下的导出与正常值一致（open() 可用不抛错）
+  ---
+  duration_ms: 5.104979
+  type: 'test'
+  ...
+# Subtest: R2P-04：正在编辑时，8s 轮询不得重绘面板（草稿与焦点必须保住）
+ok 3 - R2P-04：正在编辑时，8s 轮询不得重绘面板（草稿与焦点必须保住）
+  ---
+  duration_ms: 14.348652
+  type: 'test'
+  ...
+# Subtest: R4P-05：正在编辑时，手动刷新 ⟳ 也不得清掉草稿
+ok 4 - R4P-05：正在编辑时，手动刷新 ⟳ 也不得清掉草稿
+  ---
+  duration_ms: 4.769927
+  type: 'test'
+  ...
+# Subtest: R4P-05：焦点不在表单里但有未提交值，刷新同样不得清掉草稿
+ok 5 - R4P-05：焦点不在表单里但有未提交值，刷新同样不得清掉草稿
+  ---
+  duration_ms: 3.708151
+  type: 'test'
+  ...
+# Subtest: R4P-05 反向：草稿清空后刷新必须照常重绘（守卫不能冻住面板）
+ok 6 - R4P-05 反向：草稿清空后刷新必须照常重绘（守卫不能冻住面板）
+  ---
+  duration_ms: 3.249528
+  type: 'test'
+  ...
+# Subtest: R2P-04 反向：没有编辑时轮询照常刷新（守卫不能把面板冻住）
+ok 7 - R2P-04 反向：没有编辑时轮询照常刷新（守卫不能把面板冻住）
+  ---
+  duration_ms: 3.292463
+  type: 'test'
+  ...
+# Subtest: 顶栏新建入口保存目标，拒绝并发提交，并可打开原任务
+ok 8 - 顶栏新建入口保存目标，拒绝并发提交，并可打开原任务
+  ---
+  duration_ms: 9.81157
+  type: 'test'
+  ...
+# Subtest: 移除需要确认，保留在已移除列表并按原 ID 恢复
+ok 9 - 移除需要确认，保留在已移除列表并按原 ID 恢复
+  ---
+  duration_ms: 8.676255
+  type: 'test'
+  ...
+# Subtest: 侧栏解散快捷入口复用团队列表的确认和保留会话参数
+ok 10 - 侧栏解散快捷入口复用团队列表的确认和保留会话参数
+  ---
+  duration_ms: 6.450262
+  type: 'test'
+  ...
+# Subtest: 模板项目从推进中移除，再恢复为历史记录，不触发开工
+ok 11 - 模板项目从推进中移除，再恢复为历史记录，不触发开工
+  ---
+  duration_ms: 7.890497
+  type: 'test'
+  ...
+# Subtest: R5/B2：普通 render() 不得销毁未提交草稿（守卫在 render 入口）
+ok 12 - R5/B2：普通 render() 不得销毁未提交草稿（守卫在 render 入口）
+  ---
+  duration_ms: 5.341632
+  type: 'test'
+  ...
+# Subtest: R5/B3：预填初值不算草稿——captureInitialValues 必须记录 data-initial
+ok 13 - R5/B3：预填初值不算草稿——captureInitialValues 必须记录 data-initial
+  ---
+  duration_ms: 3.592562
+  type: 'test'
+  ...
+# Subtest: R5/B2：seed 尾随 render() 不得清掉另一处未提交草稿
+ok 14 - R5/B2：seed 尾随 render() 不得清掉另一处未提交草稿
+  ---
+  duration_ms: 3.990944
+  type: 'test'
+  ...
+# Subtest: R5/B3：captureInitialValues 必须记录初值——预填值不算草稿、改后才算
+ok 15 - R5/B3：captureInitialValues 必须记录初值——预填值不算草稿、改后才算
+  ---
+  duration_ms: 3.498747
+  type: 'test'
+  ...
+# Subtest: R5/B3b：render 后字段被盖上 data-initial，改值后才被判为草稿
+not ok 16 - R5/B3b：render 后字段被盖上 data-initial，改值后才被判为草稿
+  ---
+  duration_ms: 4.710411
+  type: 'test'
+  location: '/home/alanx/data/git/newbee/.worktrees/main-r5-closeout/test/web/team-panel.test.js:556:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    render 必须把字段初值记录到 data-initial
+    
+    null !== '2'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '2'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/alanx/data/git/newbee/.worktrees/main-r5-closeout/test/web/team-panel.test.js:572:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 15
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 211.910032

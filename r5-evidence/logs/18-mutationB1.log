@@ -1,0 +1,8 @@
+Compiling 3 files (.ex)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+...........
+Finished in 3.1 seconds (0.00s async, 3.1s sync)
+
+Result: 11 passed

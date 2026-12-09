@@ -1,0 +1,104 @@
+TAP version 13
+# Subtest: R2P-05：localStorage 里的坏值不能让 window.NewbeeTeamPanel 消失
+ok 1 - R2P-05：localStorage 里的坏值不能让 window.NewbeeTeamPanel 消失
+  ---
+  duration_ms: 6.512986
+  type: 'test'
+  ...
+# Subtest: R2P-05 反向：坏值下的导出与正常值一致（open() 可用不抛错）
+ok 2 - R2P-05 反向：坏值下的导出与正常值一致（open() 可用不抛错）
+  ---
+  duration_ms: 4.998793
+  type: 'test'
+  ...
+# Subtest: R2P-04：正在编辑时，8s 轮询不得重绘面板（草稿与焦点必须保住）
+ok 3 - R2P-04：正在编辑时，8s 轮询不得重绘面板（草稿与焦点必须保住）
+  ---
+  duration_ms: 12.971996
+  type: 'test'
+  ...
+# Subtest: R4P-05：正在编辑时，手动刷新 ⟳ 也不得清掉草稿
+ok 4 - R4P-05：正在编辑时，手动刷新 ⟳ 也不得清掉草稿
+  ---
+  duration_ms: 3.319966
+  type: 'test'
+  ...
+# Subtest: R4P-05：焦点不在表单里但有未提交值，刷新同样不得清掉草稿
+ok 5 - R4P-05：焦点不在表单里但有未提交值，刷新同样不得清掉草稿
+  ---
+  duration_ms: 4.526422
+  type: 'test'
+  ...
+# Subtest: R4P-05 反向：草稿清空后刷新必须照常重绘（守卫不能冻住面板）
+ok 6 - R4P-05 反向：草稿清空后刷新必须照常重绘（守卫不能冻住面板）
+  ---
+  duration_ms: 2.995923
+  type: 'test'
+  ...
+# Subtest: R2P-04 反向：没有编辑时轮询照常刷新（守卫不能把面板冻住）
+ok 7 - R2P-04 反向：没有编辑时轮询照常刷新（守卫不能把面板冻住）
+  ---
+  duration_ms: 3.032645
+  type: 'test'
+  ...
+# Subtest: 顶栏新建入口保存目标，拒绝并发提交，并可打开原任务
+ok 8 - 顶栏新建入口保存目标，拒绝并发提交，并可打开原任务
+  ---
+  duration_ms: 9.524742
+  type: 'test'
+  ...
+# Subtest: 移除需要确认，保留在已移除列表并按原 ID 恢复
+ok 9 - 移除需要确认，保留在已移除列表并按原 ID 恢复
+  ---
+  duration_ms: 7.913074
+  type: 'test'
+  ...
+# Subtest: 侧栏解散快捷入口复用团队列表的确认和保留会话参数
+ok 10 - 侧栏解散快捷入口复用团队列表的确认和保留会话参数
+  ---
+  duration_ms: 7.818697
+  type: 'test'
+  ...
+# Subtest: 模板项目从推进中移除，再恢复为历史记录，不触发开工
+ok 11 - 模板项目从推进中移除，再恢复为历史记录，不触发开工
+  ---
+  duration_ms: 7.936211
+  type: 'test'
+  ...
+# Subtest: R5/B2：seed 尾随 render() 不得清掉另一处未提交草稿
+ok 12 - R5/B2：seed 尾随 render() 不得清掉另一处未提交草稿
+  ---
+  duration_ms: 5.689337
+  type: 'test'
+  ...
+# Subtest: R5/B3：captureInitialValues 给真实预填字段盖初值（追加轮次=2 不算草稿）
+not ok 13 - R5/B3：captureInitialValues 给真实预填字段盖初值（追加轮次=2 不算草稿）
+  ---
+  duration_ms: 7.13586
+  type: 'test'
+  location: '/home/alanx/data/git/newbee/.worktrees/main-r5-closeout/test/web/team-panel.test.js:492:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    captureInitialValues 必须给预填字段盖初值
+    
+    null !== '2'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '2'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/alanx/data/git/newbee/.worktrees/main-r5-closeout/test/web/team-panel.test.js:523:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 12
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 181.97541

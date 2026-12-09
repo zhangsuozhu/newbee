@@ -385,7 +385,7 @@ defmodule Newbee.Tools.Edit do
   end
 
   def show(path, range) when is_binary(path) do
-    with :ok <- Newbee.Tools.Fs.guard_path(path) do
+    with :ok <- Newbee.Tools.Fs.guard_read_path(path) do
       show_range(path, normalize_show_range(range))
     else
       {:error, reason} ->

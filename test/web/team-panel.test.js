@@ -14,6 +14,17 @@ const vm = require("node:vm");
 const ROOT = path.resolve(__dirname, "..", "..");
 const SOURCE = fs.readFileSync(path.join(ROOT, "priv/web/team-panel.js"), "utf8");
 
+// NodeList 替身：与浏览器一致 —— 有 forEach / length / item / 索引，**没有** some/map。
+// 这条约束是 R4 dev 自审加的：arch 版在 `document.querySelectorAll(...).some(...)` 上
+// 靠替身返回真数组才通过，在真浏览器里抛 TypeError（团队面板整块失效）。
+function nodeList(items) {
+  const list = { length: items.length, item: (i) => items[i] ?? null };
+  items.forEach((it, i) => { list[i] = it; });
+  list.forEach = (fn) => items.forEach(fn);
+  list[Symbol.iterator] = () => items[Symbol.iterator]();
+  return list;
+}
+
 class El {
   constructor(tag) {
     this.tagName = String(tag).toUpperCase();
@@ -21,7 +32,6 @@ class El {
     this.children = [];
     this.parentNode = null;
     this.style = {};
-    this.dataset = {};
     this.attributes = new Map();
     this.listeners = new Map();
     this._text = "";
@@ -35,6 +45,24 @@ class El {
       contains: (n) => this._classes().includes(n),
       toggle: (n, on) => { if (on === undefined) on = !this._classes().includes(n); if (on) this.classList.add(n); else this.classList.remove(n); }
     };
+  }
+  // dataset 与浏览器同构：**只读 getter**（严格模式下 `el.dataset = {}` 抛 TypeError），
+  // 成员写入映射到 data-* 属性。
+  get dataset() {
+    const el = this;
+    return new Proxy({}, {
+      get(_t, key) {
+        if (typeof key !== "string") return undefined;
+        const attr = "data-" + key.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
+        return el.attributes.has(attr) ? el.attributes.get(attr) : undefined;
+      },
+      set(_t, key, v) {
+        const attr = "data-" + String(key).replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
+        el.attributes.set(attr, String(v));
+        return true;
+      },
+      has(_t, key) { return typeof key === "string" && el.attributes.has("data-" + key); }
+    });
   }
   _classes() { return this.className.split(/\s+/).filter(Boolean); }
   get textContent() { return this.children.length ? this.children.map((c) => c.textContent).join("") : this._text; }
@@ -61,16 +89,21 @@ class El {
     if (n === this) return true;
     return this.children.some((c) => c.contains && c.contains(n));
   }
-  setAttribute(k, v) { this.attributes.set(k, v); }
+  setAttribute(k, v) { this.attributes.set(k, String(v)); }
+  getAttribute(k) { return this.attributes.has(k) ? this.attributes.get(k) : null; }
+  hasAttribute(k) { return this.attributes.has(k); }
   addEventListener(t, f) { this.listeners.set(t, f); }
   focus() { if (this.ownerDocument) this.ownerDocument.activeElement = this; }
   querySelector() { return null; }
   querySelectorAll(sel) {
-    const cls = sel.replace(/^\./, "");
+    // 与浏览器同义的最小实现：支持逗号分隔的 class / 标签名（守卫要看 input/textarea/select）
+    const parts = String(sel).split(",").map((s) => s.trim()).filter(Boolean);
     const out = [];
-    const walk = (n) => n.children.forEach((c) => { if (c._classes().includes(cls)) out.push(c); walk(c); });
+    const matches = (el) =>
+      parts.some((p) => (p.startsWith(".") ? el._classes().includes(p.slice(1)) : el.tagName === p.toUpperCase()));
+    const walk = (n) => n.children.forEach((c) => { if (matches(c)) out.push(c); walk(c); });
     walk(this);
-    return out;
+    return nodeList(out);
   }
 }
 
@@ -134,6 +167,15 @@ function fakeRpc() {
 
 const flush = () => new Promise((r) => setImmediate(r));
 
+// 递归按 class 找全部节点（R4P-05 的测试要按文本挑「⟳ 刷新」）
+function findAllByClass(root, cls, out = []) {
+  for (const c of root.children) {
+    if (c._classes().includes(cls)) out.push(c);
+    findAllByClass(c, cls, out);
+  }
+  return out;
+}
+
 // 递归按 class 找节点（面板挂在 document.body 下多层）
 function findByClass(root, cls) {
   for (const c of root.children) {
@@ -194,6 +236,78 @@ test("R2P-04：正在编辑时，8s 轮询不得重绘面板（草稿与焦点�
   assert.equal(ta.value, "ABC", "草稿内容必须保留");
   assert.equal(env.doc.activeElement, ta, "焦点必须保留");
   assert.equal((body.innerHTMLWrites || 0), writesBefore, "编辑期间不得写 body.innerHTML");
+});
+
+test("R4P-05：正在编辑时，手动刷新 ⟳ 也不得清掉草稿", async () => {
+  const env = boot();
+  const { rpc } = fakeRpc();
+  env.sandbox.NewbeeTeamPanel.init({ rpc, notify: () => {}, openSession: () => {} });
+  env.sandbox.NewbeeTeamPanel.open("runs");
+  await flush();
+
+  const body = findByClass(env.doc.body, "tp-body");
+  const form = new El("div");
+  form.className = "tp-inline-form";
+  form.ownerDocument = env.doc;
+  const ta = new El("textarea");
+  ta.ownerDocument = env.doc;
+  ta.value = "ABC 未提交的草稿";
+  form.appendChild(ta);
+  body.appendChild(form);
+  ta.focus();
+
+  const writesBefore = body.innerHTMLWrites || 0;
+  const refresh = findAllByClass(env.doc.body, "tp-iconbtn").find((x) => x.textContent === "⟳");
+  assert.ok(refresh, "面板右上角必须有刷新按钮");
+  await refresh.listeners.get("click")();
+  await flush();
+
+  assert.ok(body.contains(ta), "刷新后正在编辑的输入节点必须仍在（旧实现会整块替换）");
+  assert.equal(ta.value, "ABC 未提交的草稿", "草稿内容必须保留");
+  assert.equal(body.innerHTMLWrites || 0, writesBefore, "有草稿时刷新不得写 body.innerHTML");
+});
+
+test("R4P-05：焦点不在表单里但有未提交值，刷新同样不得清掉草稿", async () => {
+  const env = boot();
+  const { rpc } = fakeRpc();
+  env.sandbox.NewbeeTeamPanel.init({ rpc, notify: () => {}, openSession: () => {} });
+  env.sandbox.NewbeeTeamPanel.open("runs");
+  await flush();
+
+  const body = findByClass(env.doc.body, "tp-body");
+  const ta = new El("textarea");
+  ta.ownerDocument = env.doc;
+  ta.value = "打了字但焦点跑到别的窗口";
+  body.appendChild(ta);
+  env.doc.activeElement = null; // 用户切走了
+
+  const refresh = findAllByClass(env.doc.body, "tp-iconbtn").find((x) => x.textContent === "⟳");
+  await refresh.listeners.get("click")();
+  await flush();
+
+  assert.ok(body.contains(ta), "有未提交值时，即使失焦也不能被刷新清掉");
+  assert.equal(ta.value, "打了字但焦点跑到别的窗口");
+});
+
+test("R4P-05 反向：草稿清空后刷新必须照常重绘（守卫不能冻住面板）", async () => {
+  const env = boot();
+  const { rpc } = fakeRpc();
+  env.sandbox.NewbeeTeamPanel.init({ rpc, notify: () => {}, openSession: () => {} });
+  env.sandbox.NewbeeTeamPanel.open("runs");
+  await flush();
+
+  const body = findByClass(env.doc.body, "tp-body");
+  const ta = new El("textarea");
+  ta.ownerDocument = env.doc;
+  ta.value = "";
+  body.appendChild(ta);
+
+  const writesBefore = body.innerHTMLWrites || 0;
+  const refresh = findAllByClass(env.doc.body, "tp-iconbtn").find((x) => x.textContent === "⟳");
+  await refresh.listeners.get("click")();
+  await flush();
+
+  assert.ok((body.innerHTMLWrites || 0) > writesBefore, "没有草稿时刷新必须真的重绘");
 });
 
 test("R2P-04 反向：没有编辑时轮询照常刷新（守卫不能把面板冻住）", async () => {
@@ -347,4 +461,70 @@ test("模板项目从推进中移除，再恢复为历史记录，不触发开�
   assert.deepEqual(actions.map(([action, p]) => [action, p.runId, p.colonyId]), [
     ["remove", run.id, "project-colony"], ["restore", run.id, "project-colony"]
   ]);
+});
+
+test("R5/B2：seed 尾随 render() 不得清掉另一处未提交草稿", async () => {
+  const env = boot();
+  const calls = [];
+  const rpc = async (m) => { calls.push(m);
+    if (m === "colony.team.runs") return { runs: [] };
+    if (m === "colony.team.templates") return { templates: [{ id: "t1", name: "产研团队", roles: [], stages: [] }] };
+    if (m === "colony.team.proposals") return { proposals: [] };
+    if (m === "colony.team.sessions") return { groups: [] };
+    return {}; };
+  env.sandbox.NewbeeTeamPanel.init({ rpc, notify: () => {}, openSession: () => {} });
+  env.sandbox.NewbeeTeamPanel.open("templates");
+  await flush(); await flush();
+  const body = findByClass(env.doc.body, "tp-body");
+  const ta = new El("textarea");
+  ta.ownerDocument = env.doc;
+  ta.value = "用户还没提交的草稿";
+  body.appendChild(ta);
+  env.doc.activeElement = null;
+  const seedBtn = findAllByClass(env.doc.body, "tp-btn").find((x) => (x.textContent || "").includes("安装产研团队"));
+  assert.ok(seedBtn, "必须找到安装产研团队按钮");
+  await seedBtn.listeners.get("click")();
+  await flush(); await flush();
+  assert.ok(body.contains(ta), "装模板不得清掉未提交草稿（入口守卫会被尾随 render 绕过）");
+  assert.equal(ta.value, "用户还没提交的草稿");
+});
+
+test("R5/B3：captureInitialValues 给真实预填字段盖初值（追加轮次=2 不算草稿）", async () => {
+  const run = { id: "r1", colony_id: "c1", name: "测试项目", round: 1, status: "halted", template: { name: "产研团队", stages: [] } };
+  const detail = { run, stages: [], current_task: {}, members: [] };
+  const env = boot();
+  const rpc = async (m) => {
+    if (m === "colony.team.runs") return { runs: [run] };
+    if (m === "colony.team.templates") return { templates: [] };
+    if (m === "colony.team.proposals") return { proposals: [] };
+    if (m === "colony.team.sessions") return { groups: [] };
+    if (m === "colony.team.run.view") return detail;
+    return {}; };
+  env.sandbox.NewbeeTeamPanel.init({ rpc, notify: () => {}, openSession: () => {} });
+  env.sandbox.NewbeeTeamPanel.open("runs");
+  await flush(); await flush();
+  const body = findByClass(env.doc.body, "tp-body");
+  const findText = (sub) => findAllByClass(body, "tp-btn").find((x) => (x.textContent || "").includes(sub));
+  const openBtn = findText("查看详情") || findText("去处理");
+  assert.ok(openBtn, "必须能展开详情");
+  await openBtn.listeners.get("click")();
+  await flush(); await flush();
+  const extBtn = findText("提高预算并继续");
+  assert.ok(extBtn, "halted 项目必须有提高预算按钮");
+  await extBtn.listeners.get("click")();
+  await flush();
+  const input = (function walk(el) {
+    if (el.tagName === "INPUT") return el;
+    for (const c of el.children) { const hit = walk(c); if (hit) return hit; }
+    return null;
+  })(body);
+  assert.ok(input, "追加轮次表单必须有数字输入框");
+  assert.equal(input.value, "2");
+  assert.equal(input.getAttribute("data-initial"), "2", "captureInitialValues 必须给预填字段盖初值");
+  env.doc.activeElement = null;
+  const wb = body.innerHTMLWrites || 0;
+  const refresh = findAllByClass(env.doc.body, "tp-iconbtn").find((x) => x.textContent === "⟳");
+  await refresh.listeners.get("click")();
+  await flush();
+  assert.ok((body.innerHTMLWrites || 0) > wb, "只有预填初值时刷新必须重绘");
 });

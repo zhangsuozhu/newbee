@@ -1,0 +1,19 @@
+Compiling 3 files (.ex)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+....
+
+  1) test 工作区 deps/_build 符号链接：只读放行、写入拒绝、.. 逃逸拒绝（R5 B1） (Newbee.Tools.FsGuardPathScopeTest)
+     test/newbee/tools/fs_guard_path_scope_test.exs:199
+     Expected exception Newbee.Tools.Edit.RejectError but nothing was raised
+     stacktrace:
+       test/newbee/tools/fs_guard_path_scope_test.exs:224: anonymous fn/1 in Newbee.Tools.FsGuardPathScopeTest."test 工作区 deps/_build 符号链接：只读放行、写入拒绝、.. 逃逸拒绝（R5 B1）"/1
+       test/newbee/tools/fs_guard_path_scope_test.exs:27: Newbee.Tools.FsGuardPathScopeTest.in_project/2
+       test/newbee/tools/fs_guard_path_scope_test.exs:212: (test)
+
+......
+Finished in 3.1 seconds (0.00s async, 3.1s sync)
+
+Result: 10/11 passed
+Failed: 1 test

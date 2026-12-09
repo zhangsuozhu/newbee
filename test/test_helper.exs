@@ -11,9 +11,15 @@ ExUnit.start(exclude: [:node])
 original_override = Application.get_env(:newbee, :global_root_override)
 original_test_root = Application.get_env(:newbee, :test_global_root)
 
+# R5/B4: pin the tmp dir at load time. `System.tmp_dir!/0` falls back to /tmp
+# when TMPDIR points at a not-yet-existing directory, then flips once something
+# creates it mid-run — the after_suite parent check then raises and fails an
+# otherwise green suite. Remember the expanded parent and compare against it.
+test_tmp_dir = Path.expand(System.tmp_dir!())
+
 test_global_root =
   Path.join(
-    System.tmp_dir!(),
+    test_tmp_dir,
     "newbee-test-global-#{System.pid()}-#{System.unique_integer([:positive])}"
   )
 
@@ -25,7 +31,9 @@ ExUnit.after_suite(fn _results ->
   # ExUnit.after_suite/1 replaces any earlier callback, so everything the suite must
   # do on the way out lives in this one function.
   expanded_root = Path.expand(test_global_root)
-  expanded_tmp = Path.expand(System.tmp_dir!())
+  # Compare against the load-time tmp dir (test_tmp_dir), NOT a fresh
+  # System.tmp_dir!() call — see B4 above.
+  expanded_tmp = Path.expand(test_tmp_dir)
 
   if Path.dirname(expanded_root) == expanded_tmp and
        String.starts_with?(Path.basename(expanded_root), "newbee-test-global-") do

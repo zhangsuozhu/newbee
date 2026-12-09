@@ -2400,7 +2400,7 @@ case "goal_round":
     const chips = deps.map((id) => {
       const t = byId[id];
       const label = t ? ((t.title || "工作项") + " · " + taskStatusLabel(t.status)) : ("未知 " + String(id).slice(-6));
-      return '<button class="collab-dep-chip" data-dep-task="' + escapeHtml(id) + '" title="前置工作项">' + escapeHtml(label) + "</button>";
+      return '<button class="collab-dep-chip" data-dep-task="' + escapeAttr(id) + '" title="前置工作项">' + escapeHtml(label) + "</button>";
     }).join("");
     return '<div class="collab-depends">依赖：' + chips + "</div>";
   }
@@ -2450,7 +2450,7 @@ case "goal_round":
       const current = memberCurrentTask(member.session_id);
       const doing = current ? ` · ${current.title || "工作项"}` : "";
       const title = `${sessionDisplayName(member.session_id)}（${member.role || "worker"}）· ${presence.label}${doing}`;
-      return '<button class="collab-member' + active + '" data-session="' + escapeHtml(member.session_id) + '" title="' + escapeHtml(title) + '"><span class="sess-dot ' + presence.cls + '"></span><b>' + escapeHtml(sessionDisplayName(member.session_id)) + "</b><small>" + escapeHtml(member.role || "worker") + " · " + presence.label + doing + "</small></button>";
+      return '<button class="collab-member' + active + '" data-session="' + escapeAttr(member.session_id) + '" title="' + escapeAttr(title) + '"><span class="sess-dot ' + presence.cls + '"></span><b>' + escapeHtml(sessionDisplayName(member.session_id)) + "</b><small>" + escapeHtml(member.role || "worker") + " · " + presence.label + doing + "</small></button>";
     }).join("");
     members.querySelectorAll("[data-session]").forEach((button) => {
       button.onclick = () => resume(button.dataset.session);
@@ -2473,7 +2473,7 @@ case "goal_round":
       const when = message.created_at ? new Date(message.created_at) : null;
       const at = when ? when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
       const full = when ? when.toLocaleString() : "";
-      return '<article class="collab-message' + mine + '"><div class="collab-message-head"><b>' + escapeHtml(sessionDisplayName(message.sender_session_id)) + "</b><span>→ " + escapeHtml(target) + "</span>" + kindBadge + deliveryBadge + '<time title="' + escapeHtml(full) + '">' + escapeHtml(at) + "</time></div><div>" + escapeHtml(message.body || "") + "</div></article>";
+      return '<article class="collab-message' + mine + '"><div class="collab-message-head"><b>' + escapeHtml(sessionDisplayName(message.sender_session_id)) + "</b><span>→ " + escapeHtml(target) + "</span>" + kindBadge + deliveryBadge + '<time title="' + escapeAttr(full) + '">' + escapeHtml(at) + "</time></div><div>" + escapeHtml(message.body || "") + "</div></article>";
     }).join("") : '<div class="collab-empty">还没有协作消息</div>';
     list.scrollTop = list.scrollHeight;
     // 只有真的在看协作（MC 打开且停在协作/任务页签）才记已读：
@@ -4026,7 +4026,7 @@ box.appendChild(label);
       header.innerHTML =
         '<div class="xg-hd-row">' +
           '<button class="session-group-toggle" title="' + (collapsed ? "展开" : "收起") + '" aria-label="' + (collapsed ? "展开" : "收起") + '">' + (collapsed ? "▸" : "▾") + '</button>' +
-          '<span class="session-group-title" title="' + escapeHtml(g.name || "协作群") + '">' + escapeHtml(g.name || "协作群") + '</span>' +
+          '<span class="session-group-title" title="' + escapeAttr(g.name || "协作群") + '">' + escapeHtml(g.name || "协作群") + '</span>' +
           '<button class="xg-btn xg-main" title="打开聊天室，和常驻代表讨论">聊天室</button>' +
           '<button class="xg-icon-btn" title="更多：群管理、复制加群码、新建群会话" aria-label="更多操作">⋯</button>' +
         '</div>' +
@@ -4396,7 +4396,7 @@ box.appendChild(label);
       h += '<section class="xm-card"><div class="xm-card-t">常用操作</div><div class="xm-actions">' +
         '<button class="xg-btn xg-main" data-x="open-chat">打开聊天室</button>';
       const myDev = devOrder.find((did) => xIsMine(gid, did)) || devOrder[0];
-      if (myDev) h += '<button class="xg-btn" data-x="new-session:' + escapeHtml(myDev) + '">新建群会话</button>';
+      if (myDev) h += '<button class="xg-btn" data-x="new-session:' + escapeAttr(myDev) + '">新建群会话</button>';
       h += '<button class="xg-btn" data-x="tab:devices">管理机器</button><button class="xg-btn" data-x="tab:work">会话与任务</button></div></section>';
       const auto = room.auto_discuss === true;
       h += '<section class="xm-card"><div class="xm-card-t">任务阻塞时自动会诊</div>' +
@@ -4435,48 +4435,48 @@ box.appendChild(label);
         h += '<div class="xm-row"><span class="sess-dot ' + stateCls + '"></span><span class="xm-name">' + escapeHtml(d.display || did) +
           (mine ? '<span class="xg-badge">本机</span>' : "") + (remote ? '<span class="xg-badge alt">远端</span>' : "") + "</span>" +
           '<span class="xm-tag">' + escapeHtml(stateTxt + ageTxt) + "</span>" +
-          '<button class="xg-btn" data-x="' + (paused ? "resume-d:" : "pause-d:") + escapeHtml(did) + '" title="' + (paused ? "恢复接收新任务" : "暂停接收新任务，已开始的不会中断") + '">' + (paused ? "恢复" : "暂停") + "</button>" +
-          '<button class="xg-btn danger" data-x="rm-d:' + escapeHtml(did) + '" title="把这台机器移出群">移除</button></div>';
+          '<button class="xg-btn" data-x="' + (paused ? "resume-d:" : "pause-d:") + escapeAttr(did) + '" title="' + (paused ? "恢复接收新任务" : "暂停接收新任务，已开始的不会中断") + '">' + (paused ? "恢复" : "暂停") + "</button>" +
+          '<button class="xg-btn danger" data-x="rm-d:' + escapeAttr(did) + '" title="把这台机器移出群">移除</button></div>';
         const hintTxt = s && s.hint ? s.hint : xLocalHint(d);
         if (hintTxt && (!online || paused)) h += '<div class="xm-empty">' + escapeHtml(hintTxt) + "</div>";
         const caps = Array.isArray(d.capabilities) ? d.capabilities : [];
         if (remote && caps.length) {
           h += '<div class="xm-cap-list">' + caps.map((c) =>
             '<span class="xm-cap"><span class="xm-cap-name">' + escapeHtml(c.name || "?") + (c.version ? " · " + escapeHtml(c.version) : "") + "</span>" +
-            '<button class="xg-btn" data-x="cap-invoke:' + escapeHtml(did) + ":" + escapeHtml(c.name || "") + '" title="在这台机器上调用该能力">调用</button></span>').join("") + "</div>";
+            '<button class="xg-btn" data-x="cap-invoke:' + escapeAttr(did) + ":" + escapeAttr(c.name || "") + '" title="在这台机器上调用该能力">调用</button></span>').join("") + "</div>";
         }
         if (remote && d.full_control === true) {
-          h += '<div class="xm-cap-list"><span class="xg-badge">已授予完全控制</span><button class="xg-btn" data-x="push-code:' + escapeHtml(did) + '">推送代码热更新</button><button class="xg-btn danger" data-x="full-eval:' + escapeHtml(did) + '">完全控制</button></div>';
+          h += '<div class="xm-cap-list"><span class="xg-badge">已授予完全控制</span><button class="xg-btn" data-x="push-code:' + escapeAttr(did) + '">推送代码热更新</button><button class="xg-btn danger" data-x="full-eval:' + escapeAttr(did) + '">完全控制</button></div>';
         }
         if (mine && group.remote === true) {
           const label = d.full_control === true ? "本机撤销完全控制" : "本机授予完全控制";
-          h += '<div class="xm-cap-list"><button class="xg-btn ' + (d.full_control === true ? "danger" : "") + '" data-x="local-control:' + escapeHtml(did) + '">' + label + "</button></div>";
+          h += '<div class="xm-cap-list"><button class="xg-btn ' + (d.full_control === true ? "danger" : "") + '" data-x="local-control:' + escapeAttr(did) + '">' + label + "</button></div>";
         }
       });
       h += "</div>";
     } else if (tab === "work") {
       h += '<div class="xm-sec"><div class="xm-sec-t"><span>群会话</span><span class="xm-n">' + bound.length + "</span>";
       const myDev = devOrder.find((did) => xIsMine(gid, did)) || devOrder[0];
-      if (myDev) h += '<button class="xg-btn" data-x="new-session:' + escapeHtml(myDev) + '" title="在本群新建一个共享会话">新建群会话</button>';
+      if (myDev) h += '<button class="xg-btn" data-x="new-session:' + escapeAttr(myDev) + '" title="在本群新建一个共享会话">新建群会话</button>';
       h += "</div>";
       if (!bound.length) h += '<div class="xm-empty">还没有群会话。点「新建群会话」把本机会话挂进群，其他机器就能共享上下文。</div>';
       bound.forEach((b) => {
         const remoteSession = b.remote === true;
         const action = remoteSession
-          ? '<button class="xg-btn" data-x="conv:' + escapeHtml(b.session_id) + '">看对话</button>'
-          : '<button class="xg-btn" data-x="go-s:' + escapeHtml(b.session_id) + '">打开</button>';
+          ? '<button class="xg-btn" data-x="conv:' + escapeAttr(b.session_id) + '">看对话</button>'
+          : '<button class="xg-btn" data-x="go-s:' + escapeAttr(b.session_id) + '">打开</button>';
         h += '<div class="xm-row"><span class="xm-name">' + escapeHtml(titles[b.session_id] || b.session_id) + (remoteSession ? '<span class="xg-badge alt">远端</span>' : "") + "</span>" + action +
-          '<button class="xg-btn danger" data-x="unbind-s:' + escapeHtml(b.session_id) + '" title="把会话移出群（不会删除会话）">移出群</button></div>';
+          '<button class="xg-btn danger" data-x="unbind-s:' + escapeAttr(b.session_id) + '" title="把会话移出群（不会删除会话）">移出群</button></div>';
       });
       h += "</div>";
       h += '<div class="xm-sec">' + secTitle("任务", tasks.length);
       if (!tasks.length) h += '<div class="xm-empty">还没有任务。任务由协作模型按需创建，也可以让聊天室把决议交给任务执行。</div>';
       tasks.forEach((t) => {
-        h += '<div class="xm-row" tabindex="-1" data-x-task="' + escapeHtml(t.id) + '"><span class="xg-task-dot ' + (t.status === "done" ? "done" : (t.status === "failed" ? "failed" : (t.status === "queued" ? "queued" : "running"))) + '"></span>' +
+        h += '<div class="xm-row" tabindex="-1" data-x-task="' + escapeAttr(t.id) + '"><span class="xg-task-dot ' + (t.status === "done" ? "done" : (t.status === "failed" ? "failed" : (t.status === "queued" ? "queued" : "running"))) + '"></span>' +
           '<span class="xm-name">' + escapeHtml(String(t.title || t.id)) + '</span><span class="xm-tag">' + escapeHtml(xmStatusCn(t.status)) + "</span>" +
-          (t.status === "queued" ? '<button class="xg-btn accent" data-x="task-start:' + escapeHtml(t.id) + '">开始</button>' : "") +
-          ((t.status === "running" || t.status === "waiting_input") ? '<button class="xg-btn accent" data-x="task-done:' + escapeHtml(t.id) + '">完成</button>' : "") +
-          ((t.status === "queued" || t.status === "waiting_input") ? '<button class="xg-btn danger" data-x="task-cancel:' + escapeHtml(t.id) + '">取消</button>' : "") + "</div>";
+          (t.status === "queued" ? '<button class="xg-btn accent" data-x="task-start:' + escapeAttr(t.id) + '">开始</button>' : "") +
+          ((t.status === "running" || t.status === "waiting_input") ? '<button class="xg-btn accent" data-x="task-done:' + escapeAttr(t.id) + '">完成</button>' : "") +
+          ((t.status === "queued" || t.status === "waiting_input") ? '<button class="xg-btn danger" data-x="task-cancel:' + escapeAttr(t.id) + '">取消</button>' : "") + "</div>";
       });
       h += "</div>";
     } else if (tab === "shared") {
@@ -4499,7 +4499,7 @@ box.appendChild(label);
         const historyGroup = history && history.group ? history.group : {};
         const historySessions = Array.isArray(historyGroup.sessions) ? historyGroup.sessions : [];
         h += '<div class="xm-shared-sub"><span>历史会话</span><span class="xm-n">' + historySessions.length + "</span></div>";
-        h += sharedRows(historySessions, (item) => '<div class="xm-shared-row"><span>' + escapeHtml(item.title || item.session_id || "会话") + '</span><span>' + escapeHtml(String(item.message_count || 0) + " 条消息") + '</span><button class="xg-btn" data-x="conv:' + escapeHtml(item.session_id || "") + '">看对话</button></div>');
+        h += sharedRows(historySessions, (item) => '<div class="xm-shared-row"><span>' + escapeHtml(item.title || item.session_id || "会话") + '</span><span>' + escapeHtml(String(item.message_count || 0) + " 条消息") + '</span><button class="xg-btn" data-x="conv:' + escapeAttr(item.session_id || "") + '">看对话</button></div>');
         const capabilities = sharedValue("capabilities");
         const capDevices = capabilities && Array.isArray(capabilities.devices) ? capabilities.devices : [];
         h += '<div class="xm-shared-sub"><span>机器能力</span><span class="xm-n">' + capDevices.length + "</span></div>";
@@ -4515,7 +4515,7 @@ box.appendChild(label);
       Object.keys(members).forEach((mid) => {
         const m = members[mid] || {};
         h += '<div class="xm-row"><span class="xm-name">' + escapeHtml(m.display || mid) + (mid === me.member_id ? '<span class="xg-badge">我</span>' : "") + "</span>" +
-          '<button class="xg-btn danger" data-x="rm-m:' + escapeHtml(mid) + '" title="移除该成员；该成员名下机器的加群凭据会失效">移除</button></div>';
+          '<button class="xg-btn danger" data-x="rm-m:' + escapeAttr(mid) + '" title="移除该成员；该成员名下机器的加群凭据会失效">移除</button></div>';
       });
       h += "</div>";
       h += '<section class="xm-card danger"><div class="xm-card-t">危险操作</div>' +
@@ -8125,7 +8125,7 @@ function renderEvoApprovals(records) {
       const err = it.error ? "<div class=\"debug-item-err\">" + escapeHtml(it.error) + "</div>" : "";
       return "<div class=\"debug-item" + (MC.debugSelected === it.id ? " active" : "") + "\" data-id=\"" + it.id + "\">"
         + "<div class=\"debug-item-head\"><span class=\"debug-item-id\">#" + it.id + "</span>"
-        + "<span class=\"debug-item-phase " + escapeHtml(it.phase || "") + "\">" + escapeHtml(debugPhaseName(it.phase)) + "</span>"
+        + "<span class=\"debug-item-phase " + escapeAttr(it.phase || "") + "\">" + escapeHtml(debugPhaseName(it.phase)) + "</span>"
         + "<span class=\"debug-item-meta\">" + st + "</span>"
         + "<span class=\"debug-item-meta\">" + escapeHtml(it.endpoint || "") + "</span></div>"
         + "<div class=\"debug-item-meta\">" + escapeHtml(t) + " · " + escapeHtml(it.model || "") + " · "
@@ -8359,7 +8359,7 @@ function renderEvoApprovals(records) {
           </div>
           ${(impact.files || []).slice(0, 10).map(f => {
             const rc = f.risk === "high" ? "var(--nb-red)" : f.risk === "medium" ? "var(--nb-warn)" : "var(--nb-label-3)";
-            return `<div class="mc-impact-file" title="${f.dependent_files ? '被依赖: ' + escapeHtml(f.dependent_files.join(", ")) : ''}">
+            return `<div class="mc-impact-file" title="${f.dependent_files ? '被依赖: ' + escapeAttr(f.dependent_files.join(", ")) : ''}">
               <span style="color:${rc}">●</span> ${escapeHtml(f.path)}
               <span class="mc-impact-meta">+${f.added} -${f.deleted}${f.dependents > 0 ? ' · ' + f.dependents + ' 依赖' : ''}${f.is_test ? ' 🧪' : ''}</span>
             </div>`;

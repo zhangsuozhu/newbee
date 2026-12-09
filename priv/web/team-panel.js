@@ -175,9 +175,11 @@
     state.detailData = null;
     state.proposalId = null;
     state.templateId = null;
-    render();
+    render(true); // navigating away discards drafts on the old tab
   }
-  function render() {
+  function render(force) {
+    // R5/B2: plain render() must never destroy an unsubmitted draft.
+    if (!force && els.body && hasDraftValue(els.body)) return;
     // tabs 计数与选中
     const counts = { runs: state.runs.length, templates: state.templates.length, proposals: attentionProposals().length };
     for (const id of Object.keys(els.tabs)) {
@@ -204,6 +206,8 @@
     if (state.tab === "runs") renderRuns(body);
     else if (state.tab === "templates") renderTemplates(body);
     else renderProposals(body);
+
+    captureInitialValues(body);
   }
 
   function emptyState(title, sub, ctas) {
@@ -242,7 +246,7 @@
       body.append(emptyState(
         "还没有团队项目",
         "引用一个团队模板就能开项目：系统自动建好角色、派发第一阶段，你只管验收。内置「产研团队」开箱即用。",
-        [["⚡ 用产研团队开项目", quickStart, true], ["浏览模板", () => { state.tab = "templates"; render(); }]]
+        [["⚡ 用产研团队开项目", quickStart, true], ["浏览模板", () => { state.tab = "templates"; render(true); }]]
       ));
       return;
     }
@@ -435,14 +439,14 @@
         state.action = null;
         await load(true);
         await loadDetail(run.id);
-        render();
+        render(true);
       } catch (e) {
         toast(e.message || "操作失败", "err");
         go.disabled = false;
       }
     });
     const cancel = h("button", "tp-btn tp-btn-ghost", "取消");
-    cancel.addEventListener("click", () => { state.action = null; render(); });
+    cancel.addEventListener("click", () => { state.action = null; render(true); });
     row.append(go, cancel);
     form.append(row);
     setTimeout(() => input.focus(), 30);
@@ -482,8 +486,8 @@
 
   function toggleDetail(runId) {
     state.action = null;
-    if (state.detail === runId) { state.detail = null; state.detailData = null; render(); }
-    else { state.detail = runId; state.detailData = null; render(); loadDetail(runId); }
+    if (state.detail === runId) { state.detail = null; state.detailData = null; render(true); }
+    else { state.detail = runId; state.detailData = null; render(true); loadDetail(runId); }
   }
 
   // ── 模板页 ──
@@ -581,7 +585,7 @@
         state.detail = r.run.id;
         state.detailData = null;
         await load(true);
-        render();
+        render(true);
         loadDetail(r.run.id);
       } catch (e) { toast(e.message || "启动失败", "err"); go.disabled = false; }
     });
@@ -598,7 +602,7 @@
       let t = state.templates.find(x => x.name === "产研团队");
       if (!t) { const r = await rpc("colony.team.template.seed", {}); t = r.template; await load(true); }
       state.tab = "templates";
-      render();
+      render(true);
       // 找到该模板卡片并展开表单
       const cards = els.body.querySelectorAll(".tp-card");
       for (const c of cards) {
@@ -667,7 +671,7 @@
         toast("已交给 main 规划，草案就绪后在这里审批", "ok");
         goal.value = "";
         await load(true);
-        render();
+        render(true);
       } catch (e) { toast(e.message || "发起失败", "err"); go.disabled = false; }
     });
     row.append(go);
@@ -759,7 +763,7 @@
         try {
           await rpc("colony.team.proposal.decide", { colonyId: p.colony_id, proposalId: p.id, decision: "approve" });
           toast("模板已批准入库，可到「模板」页引用开项目", "ok");
-          await load(true); render(); refreshBadge();
+          await load(true); render(true); refreshBadge();
         } catch (e) { toast(e.message || "批准失败", "err"); }
       })();
       return;
@@ -779,7 +783,7 @@
         if (type === "reject") await rpc("colony.team.proposal.decide", { colonyId: p.colony_id, proposalId: p.id, decision: "reject", note: note.value.trim() || "未说明原因" });
         else await rpc("colony.team.proposal.retry", { colonyId: p.colony_id, proposalId: p.id, note: note.value.trim() || undefined });
         toast(type === "reject" ? "提案已驳回" : "已让 main 重新规划", "ok");
-        await load(true); render(); refreshBadge();
+        await load(true); render(true); refreshBadge();
       } catch (e) { toast(e.message || "操作失败", "err"); go.disabled = false; }
     });
     const cancel = h("button", "tp-btn tp-btn-ghost", "取消");
@@ -800,16 +804,62 @@
 
     if (state.action) return true;
     const body = els.body;
+    if (!body) return false;
     const active = document.activeElement;
-    return !!(body && active && body.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName));
+
+    // 判据二：焦点还在表单里。
+    if (active && body.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
+
+    // 判据三：表单里有"未提交值"。只看焦点挡不住这类丢草稿：用户打了字，
+    // 焦点移到别的窗口（或点了面板别处）再点刷新，草稿照样被 render() 清掉。
+    return hasDraftValue(body);
+  }
+
+  const FORM_SELECTOR = "input, textarea, select";
+  const INITIAL_ATTR = "data-initial";
+
+  // `querySelectorAll` 在真实 DOM 里返回静态 NodeList，没有 `.some`；arch 版直接链
+  // `.some(` 会在浏览器里抛 TypeError（"querySelectorAll(...).some is not a function"），
+  // 而页面里每一个刷新都会走这里 —— 团队面板会整块失效（自审 D-D，jsdom 实测抛出）。
+  function formFields(body) {
+    if (!body) return [];
+    return Array.from(body.querySelectorAll(FORM_SELECTOR));
+  }
+
+  function initialValue(el) {
+    // 用属性而不是 `el.dataset`：`dataset` 是只读 getter，`el.dataset = ...` 在
+    // 严格模式（本文件 "use strict"）直接抛 TypeError。
+    const raw = el.getAttribute ? el.getAttribute(INITIAL_ATTR) : null;
+    return raw == null ? "" : String(raw);
+  }
+
+  function hasDraftValue(body) {
+    return formFields(body).some((el) => {
+      const value = typeof el.value === "string" ? el.value : "";
+      return value.trim() !== "" && value !== initialValue(el);
+    });
+  }
+
+  // render() 之后把各字段的初值记下来：判据三靠「与初值不同」区分
+  // 「用户打的字」和「渲染时预填的默认值」（如轮次输入框的 2）。
+  function captureInitialValues(body) {
+    formFields(body).forEach((el) => {
+      if (!el.setAttribute) return;
+      el.setAttribute(INITIAL_ATTR, typeof el.value === "string" ? el.value : "");
+    });
   }
 
   async function load(showLoading) {
-    if (showLoading) { state.loading = true; render(); }
+    // 刷新（⟳ / 装模板 / 验收打回…）也必须守"正在编辑"，否则把 .tp-body 整体重建，
+    // 用户正在输入的目标/意见连同焦点一起消失（R4P-05）。轮询那条路径已有守卫，
+    // 这里把同一判据提到入口：命中编辑中时只更数据、不重绘。
+    // 判据只看"表单里有没有未提交的值"：焦点停在空字段里没有草稿可丢，照常重绘。
+    const keepDraft = !!showLoading && hasDraftValue(els.body);
+    if (showLoading) { state.loading = true; if (!keepDraft) render(); }
     try { await Promise.all([fetchAll(), workbench?.refresh()]); }
     catch (e) { if (showLoading) toast(e.message || "加载失败", "err"); }
     state.loading = false;
-    if (showLoading || !isEditing()) render();
+    if (!keepDraft && (showLoading || !isEditing())) render();
     refreshBadge(true);
     if (state.detail) loadDetail(state.detail);
   }
