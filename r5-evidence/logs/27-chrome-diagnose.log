@@ -1,0 +1,5 @@
+Chrome 151.0.7922.137 headless 在本机无法完成 --dump-dom/--screenshot（timeout 124）
+尝试: --headless=new 直跑、xvfb-run、--no-first-run、干净 user-data-dir、pkill 清理后重试，均超时无输出。
+已知 QA 在 R4 用 xvfb+CDP 起 Chrome 151 成功（其环境/参数组合不同）；本机当前会话下 CDP evaluate 亦无回包（R4 复盘 §七已记录）。
+替代证据: jsdom 26.1.0 真实源码探针 (02-real-form-draft-r5.log draft_kept=true) + 变异测试 (09/10) + JS 87/87。
+结论: 真 Chrome 复核在本环境不可得，不编造；以 jsdom+变异证据为准，合并风险相应保留。
