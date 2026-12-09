@@ -21,6 +21,17 @@ defmodule Mix.Tasks.Newbee.TestFast do
   def run(args) do
     if args != [], do: Mix.raise("test.fast does not accept extra arguments")
 
+    # R5 P1-2: never let a not-yet-existing TMPDIR flip tmp_dir mid-run
+    # (B4), and always log load so a result is comparable across runs.
+    tmp = System.get_env("TMPDIR")
+
+    if is_binary(tmp) and tmp != "" and not File.dir?(tmp) do
+      Mix.shell().info("[test.fast] creating TMPDIR #{tmp}")
+      File.mkdir_p!(tmp)
+    end
+
+    Mix.shell().info("[test.fast] loadavg=#{loadavg()}")
+
     Mix.Task.run("compile", ["--warnings-as-errors"])
     root = File.cwd!()
     partitions = partitions(root)
@@ -108,5 +119,20 @@ defmodule Mix.Tasks.Newbee.TestFast do
       |> Enum.take(80)
       |> Enum.each(fn line -> Mix.shell().error(line) end)
     end
+  end
+
+  defp loadavg do
+    case File.read("/proc/loadavg") do
+      {:ok, line} ->
+        line |> String.split() |> Enum.take(3) |> Enum.join(" ")
+
+      _ ->
+        case System.cmd("sysctl", ["-n", "vm.loadavg"], stderr_to_stdout: true) do
+          {out, 0} -> out |> String.trim() |> String.trim("{}") |> String.trim()
+          _ -> "unknown"
+        end
+    end
+  rescue
+    _ -> "unknown"
   end
 end

@@ -1,0 +1,532 @@
+TAP version 13
+# Subtest: colony/md.js：图片 alt 里的引号不能闭合属性
+ok 1 - colony/md.js：图片 alt 里的引号不能闭合属性
+  ---
+  duration_ms: 4.91044
+  type: 'test'
+  ...
+# Subtest: colony/md.js：href/src 里的引号不能闭合属性
+ok 2 - colony/md.js：href/src 里的引号不能闭合属性
+  ---
+  duration_ms: 2.408001
+  type: 'test'
+  ...
+# Subtest: colony/md.js：javascript:/data:/vbscript: 一律降级为纯文本
+ok 3 - colony/md.js：javascript:/data:/vbscript: 一律降级为纯文本
+  ---
+  duration_ms: 1.441744
+  type: 'test'
+  ...
+# Subtest: colony/md.js：安全链接/图片照常渲染
+ok 4 - colony/md.js：安全链接/图片照常渲染
+  ---
+  duration_ms: 0.492208
+  type: 'test'
+  ...
+# Subtest: colony/md.js：file-ref 只产生白名单属性，且属性位走 escapeAttr
+ok 5 - colony/md.js：file-ref 只产生白名单属性，且属性位走 escapeAttr
+  ---
+  duration_ms: 0.822156
+  type: 'test'
+  ...
+# Subtest: colony/md.js：文本位仍是 escapeHtml 语义（引号不变成可见实体）
+ok 6 - colony/md.js：文本位仍是 escapeHtml 语义（引号不变成可见实体）
+  ---
+  duration_ms: 0.303524
+  type: 'test'
+  ...
+# Subtest: colony/md.js 源码契约：属性位不得再用 escapeHtml(
+ok 7 - colony/md.js 源码契约：属性位不得再用 escapeHtml(
+  ---
+  duration_ms: 0.695842
+  type: 'test'
+  ...
+# Subtest: 两份渲染器都必须保留 scheme 白名单（反向守护）
+ok 8 - 两份渲染器都必须保留 scheme 白名单（反向守护）
+  ---
+  duration_ms: 3.68067
+  type: 'test'
+  ...
+# Subtest: 源码契约：导出名、RPC 名、无 innerHTML、只追加 CSS 变量
+ok 9 - 源码契约：导出名、RPC 名、无 innerHTML、只追加 CSS 变量
+  ---
+  duration_ms: 4.892712
+  type: 'test'
+  ...
+# Subtest: 没有会话时不发任何请求
+ok 10 - 没有会话时不发任何请求
+  ---
+  duration_ms: 9.288936
+  type: 'test'
+  ...
+# Subtest: list 结果渲染标题、目录、状态；用户文本只作为文本
+ok 11 - list 结果渲染标题、目录、状态；用户文本只作为文本
+  ---
+  duration_ms: 6.554101
+  type: 'test'
+  ...
+# Subtest: 已收到/已采用只来自服务端 inputs，不用发送与否冒充采用
+ok 12 - 已收到/已采用只来自服务端 inputs，不用发送与否冒充采用
+  ---
+  duration_ms: 3.236221
+  type: 'test'
+  ...
+# Subtest: submit：没有后台工作时返回 false 且不发请求（普通对话不被接管）
+ok 13 - submit：没有后台工作时返回 false 且不发请求（普通对话不被接管）
+  ---
+  duration_ms: 3.02815
+  type: 'test'
+  ...
+# Subtest: submit：有当前后台工作时送 input，带 sessionId 与稳定 requestId
+ok 14 - submit：有当前后台工作时送 input，带 sessionId 与稳定 requestId
+  ---
+  duration_ms: 6.526586
+  type: 'test'
+  ...
+# Subtest: 答复：带 questionId 与 value/text；IM composing 的 Enter 不误发
+ok 15 - 答复：带 questionId 与 value/text；IM composing 的 Enter 不误发
+  ---
+  duration_ms: 24.528973
+  type: 'test'
+  ...
+# Subtest: 暂停/结束有真实回执；结束先确认，且不表示撤回
+ok 16 - 暂停/结束有真实回执；结束先确认，且不表示撤回
+  ---
+  duration_ms: 6.64145
+  type: 'test'
+  ...
+# Subtest: review/apply：核对 hash 与版本后才应用，冲突不覆盖
+ok 17 - review/apply：核对 hash 与版本后才应用，冲突不覆盖
+  ---
+  duration_ms: 11.042873
+  type: 'test'
+  ...
+# Subtest: 切换会话后旧响应作废，不覆盖新会话的卡
+ok 18 - 切换会话后旧响应作废，不覆盖新会话的卡
+  ---
+  duration_ms: 3.073877
+  type: 'test'
+  ...
+# Subtest: 页面隐藏时不轮询，回到前台立即刷新
+ok 19 - 页面隐藏时不轮询，回到前台立即刷新
+  ---
+  duration_ms: 43.045581
+  type: 'test'
+  ...
+# Subtest: start：draft + uploadIds 交给后台，成功后清空草稿并回显；失败保留草稿
+ok 20 - start：draft + uploadIds 交给后台，成功后清空草稿并回显；失败保留草稿
+  ---
+  duration_ms: 4.036849
+  type: 'test'
+  ...
+# Subtest: 项目分工启动带 mode，工作卡区分提交与验收
+ok 21 - 项目分工启动带 mode，工作卡区分提交与验收
+  ---
+  duration_ms: 5.216137
+  type: 'test'
+  ...
+# Subtest: 跨机模式使用独立启动回执，设备变更随轮询更新，邀请只在工作卡显示
+ok 22 - 跨机模式使用独立启动回执，设备变更随轮询更新，邀请只在工作卡显示
+  ---
+  duration_ms: 6.993435
+  type: 'test'
+  ...
+# Subtest: apply：比较后工作版本变了就停止，不写入旧哈希
+ok 23 - apply：比较后工作版本变了就停止，不写入旧哈希
+  ---
+  duration_ms: 9.677694
+  type: 'test'
+  ...
+# Subtest: destroy：停止轮询并移除卡片
+ok 24 - destroy：停止轮询并移除卡片
+  ---
+  duration_ms: 33.495004
+  type: 'test'
+  ...
+# Subtest: 多条工作时优先本会话自己的工作，别的工作只读展示
+ok 25 - 多条工作时优先本会话自己的工作，别的工作只读展示
+  ---
+  duration_ms: 4.161158
+  type: 'test'
+  ...
+# Subtest: 只有其他会话的工作时，本会话的普通发送不被接管
+ok 26 - 只有其他会话的工作时，本会话的普通发送不被接管
+  ---
+  duration_ms: 2.82054
+  type: 'test'
+  ...
+# Subtest: 轮询刷新不清空正在写的答案，焦点回到原输入框
+ok 27 - 轮询刷新不清空正在写的答案，焦点回到原输入框
+  ---
+  duration_ms: 3.357335
+  type: 'test'
+  ...
+# Subtest: 卡片挂在 \#main 内、\#composer 之前，切会话不改宿主结构
+ok 28 - 卡片挂在 \#main 内、\#composer 之前，切会话不改宿主结构
+  ---
+  duration_ms: 2.90581
+  type: 'test'
+  ...
+# Subtest: 进行中的工作有真实活动时可展开查看，且不把活动写成结果
+ok 29 - 进行中的工作有真实活动时可展开查看，且不把活动写成结果
+  ---
+  duration_ms: 4.82666
+  type: 'test'
+  ...
+# Subtest: 完整故事：后台做 → 答复 → 待审阅 → 应用 → 已应用
+ok 30 - 完整故事：后台做 → 答复 → 待审阅 → 应用 → 已应用
+  ---
+  duration_ms: 16.726562
+  type: 'test'
+  ...
+# Subtest: 回执形状兼容：字符串 / {text,state} / 缺失都不崩，也不虚报
+ok 31 - 回执形状兼容：字符串 / {text,state} / 缺失都不崩，也不虚报
+  ---
+  duration_ms: 5.888934
+  type: 'test'
+  ...
+# Subtest: apply 没拿到 applied 状态时不显示“已应用”
+ok 32 - apply 没拿到 applied 状态时不显示“已应用”
+  ---
+  duration_ms: 11.088993
+  type: 'test'
+  ...
+# Subtest: 真实后端 consumed_at 回执可确认采用，内部展示选择不改变当前输入
+ok 33 - 真实后端 consumed_at 回执可确认采用，内部展示选择不改变当前输入
+  ---
+  duration_ms: 4.023715
+  type: 'test'
+  ...
+# Subtest: 普通输入框可直接回答当前问题并携带稳定请求ID
+ok 34 - 普通输入框可直接回答当前问题并携带稳定请求ID
+  ---
+  duration_ms: 3.918014
+  type: 'test'
+  ...
+# Subtest: 核对到没有文件变化的独立文本成果可确认完成
+ok 35 - 核对到没有文件变化的独立文本成果可确认完成
+  ---
+  duration_ms: 6.410505
+  type: 'test'
+  ...
+# Subtest: 只发附件也属于当前后台工作，不回落到另一个前台执行者
+ok 36 - 只发附件也属于当前后台工作，不回落到另一个前台执行者
+  ---
+  duration_ms: 4.3447
+  type: 'test'
+  ...
+# Subtest: 自动分工卡展示阶段、完成数、依赖标题，并隐藏内部标识和来源入口
+ok 37 - 自动分工卡展示阶段、完成数、依赖标题，并隐藏内部标识和来源入口
+  ---
+  duration_ms: 3.953358
+  type: 'test'
+  ...
+# Subtest: 全部取消的分项也走完进度条，并显示为已结束而不是进行中
+ok 38 - 全部取消的分项也走完进度条，并显示为已结束而不是进行中
+  ---
+  duration_ms: 3.775884
+  type: 'test'
+  ...
+# Subtest: 老后端没有 settled 字段时，前端按子项状态自己算收尾数
+ok 39 - 老后端没有 settled 字段时，前端按子项状态自己算收尾数
+  ---
+  duration_ms: 3.768315
+  type: 'test'
+  ...
+# Subtest: 全部交付时进度条满格并用成功色，失败时用错误色
+ok 40 - 全部交付时进度条满格并用成功色，失败时用错误色
+  ---
+  duration_ms: 5.28134
+  type: 'test'
+  ...
+# Subtest: 进度条宽度跟着收尾比例走，且不会超过满格
+ok 41 - 进度条宽度跟着收尾比例走，且不会超过满格
+  ---
+  duration_ms: 4.843879
+  type: 'test'
+  ...
+# Subtest: 子任务问题显示来源标题，但回答仍走根工作问题
+ok 42 - 子任务问题显示来源标题，但回答仍走根工作问题
+  ---
+  duration_ms: 6.351315
+  type: 'test'
+  ...
+# Subtest: 等待依赖只显示等待上游，已交付子项不变成总任务完成
+ok 43 - 等待依赖只显示等待上游，已交付子项不变成总任务完成
+  ---
+  duration_ms: 3.482418
+  type: 'test'
+  ...
+# Subtest: 规划阶段显示任务分工入口且刷新保留用户的展开选择
+ok 44 - 规划阶段显示任务分工入口且刷新保留用户的展开选择
+  ---
+  duration_ms: 3.654583
+  type: 'test'
+  ...
+# Subtest: 原输入框操作区只有一个分工按钮，无任务时不显示空白工作卡
+ok 45 - 原输入框操作区只有一个分工按钮，无任务时不显示空白工作卡
+  ---
+  duration_ms: 2.983051
+  type: 'test'
+  ...
+# Subtest: 输入框内分工按钮使用原草稿和附件；重复初始化不复制入口
+ok 46 - 输入框内分工按钮使用原草稿和附件；重复初始化不复制入口
+  ---
+  duration_ms: 11.03386
+  type: 'test'
+  ...
+# Subtest: classList.toggle 与真实 DOM 同语义：无 force 取反，有 force 强制，返回最终态
+ok 47 - classList.toggle 与真实 DOM 同语义：无 force 取反，有 force 强制，返回最终态
+  ---
+  duration_ms: 0.606221
+  type: 'test'
+  ...
+# Subtest: 分体按钮置灰态跟随主按钮：有活跃工作时 cw-team-off 上身，清空后摘掉
+ok 48 - 分体按钮置灰态跟随主按钮：有活跃工作时 cw-team-off 上身，清空后摘掉
+  ---
+  duration_ms: 3.491696
+  type: 'test'
+  ...
+# Subtest: 团队菜单项用 DOM 构建：图标/标题/副标题都在，模板名走 textContent 不当标记
+ok 49 - 团队菜单项用 DOM 构建：图标/标题/副标题都在，模板名走 textContent 不当标记
+  ---
+  duration_ms: 5.541124
+  type: 'test'
+  ...
+# Subtest: 窗口控件在标题栏内，内容区单独滚动（控件不会被长内容顶走）
+ok 50 - 窗口控件在标题栏内，内容区单独滚动（控件不会被长内容顶走）
+  ---
+  duration_ms: 3.405452
+  type: 'test'
+  ...
+# Subtest: 最小化只留标题栏，还原后回到原来的内容；按钮状态与读屏文案同步
+ok 51 - 最小化只留标题栏，还原后回到原来的内容；按钮状态与读屏文案同步
+  ---
+  duration_ms: 3.223641
+  type: 'test'
+  ...
+# Subtest: 放大铺满再还原，两个按钮互斥且不互相踩
+ok 52 - 放大铺满再还原，两个按钮互斥且不互相踩
+  ---
+  duration_ms: 3.317167
+  type: 'test'
+  ...
+# Subtest: 拖动上边缘改高度用 CSS 变量，双击回到自适应
+ok 53 - 拖动上边缘改高度用 CSS 变量，双击回到自适应
+  ---
+  duration_ms: 6.312223
+  type: 'test'
+  ...
+# Subtest: 键盘可调高度：↑↓ 改像素，End 到上限，Home 到下限
+ok 54 - 键盘可调高度：↑↓ 改像素，End 到上限，Home 到下限
+  ---
+  duration_ms: 3.534615
+  type: 'test'
+  ...
+# Subtest: 窗口大小跨刷新与重建保留；放大态刷新不回到默认窗口
+ok 55 - 窗口大小跨刷新与重建保留；放大态刷新不回到默认窗口
+  ---
+  duration_ms: 8.316045
+  type: 'test'
+  ...
+# Subtest: 已结束/仍在推进的独立工作不再给「比较改动」，避免点了必然报错
+ok 56 - 已结束/仍在推进的独立工作不再给「比较改动」，避免点了必然报错
+  ---
+  duration_ms: 4.650748
+  type: 'test'
+  ...
+# Subtest: 等待查看的独立成果仍能比较与应用（门禁没有误伤正常路径）
+ok 57 - 等待查看的独立成果仍能比较与应用（门禁没有误伤正常路径）
+  ---
+  duration_ms: 5.756719
+  type: 'test'
+  ...
+# Subtest: 终态工作记录可删除并从列表消失，执行会话与历史保留
+ok 58 - 终态工作记录可删除并从列表消失，执行会话与历史保留
+  ---
+  duration_ms: 5.689946
+  type: 'test'
+  ...
+# Subtest: 删除全部工作记录后可恢复
+ok 59 - 删除全部工作记录后可恢复
+  ---
+  duration_ms: 9.555639
+  type: 'test'
+  ...
+# Subtest: team-panel.js：坏值下 readCollapsedRuns 退回空集合且清掉坏键
+ok 60 - team-panel.js：坏值下 readCollapsedRuns 退回空集合且清掉坏键
+  ---
+  duration_ms: 10.516991
+  type: 'test'
+  ...
+# Subtest: team-panel.js：privacy 模式（getItem 直接抛）也不致命
+ok 61 - team-panel.js：privacy 模式（getItem 直接抛）也不致命
+  ---
+  duration_ms: 3.416661
+  type: 'test'
+  ...
+# Subtest: app.js：loadGroupCollapsed 坏值退回 {}
+ok 62 - app.js：loadGroupCollapsed 坏值退回 {}
+  ---
+  duration_ms: 12.835831
+  type: 'test'
+  ...
+# Subtest: app.js：xMy 坏值退回 null（JSON.parse 结果被直接使用）
+ok 63 - app.js：xMy 坏值退回 null（JSON.parse 结果被直接使用）
+  ---
+  duration_ms: 10.34621
+  type: 'test'
+  ...
+# Subtest: project-chat.js：loadSelection 坏值退回空集合
+ok 64 - project-chat.js：loadSelection 坏值退回空集合
+  ---
+  duration_ms: 5.629397
+  type: 'test'
+  ...
+# Subtest: 站点清单：priv/web 下 JSON.parse(localStorage...) 的每一处都必须在册
+ok 65 - 站点清单：priv/web 下 JSON.parse(localStorage...) 的每一处都必须在册
+  ---
+  duration_ms: 16.116321
+  type: 'test'
+  ...
+# Subtest: 属性位不再被引号闭合：![a"onerror=…](x.png)
+ok 66 - 属性位不再被引号闭合：![a"onerror=…](x.png)
+  ---
+  duration_ms: 5.435704
+  type: 'test'
+  ...
+# Subtest: 单引号同样不能闭合属性
+ok 67 - 单引号同样不能闭合属性
+  ---
+  duration_ms: 1.217201
+  type: 'test'
+  ...
+# Subtest: javascript: 链接被降级为纯文本
+ok 68 - javascript: 链接被降级为纯文本
+  ---
+  duration_ms: 1.31561
+  type: 'test'
+  ...
+# Subtest: 大小写/空白/控制字符变体不能绕过 scheme 白名单
+ok 69 - 大小写/空白/控制字符变体不能绕过 scheme 白名单
+  ---
+  duration_ms: 0.847122
+  type: 'test'
+  ...
+# Subtest: 安全的链接与图片照常渲染
+ok 70 - 安全的链接与图片照常渲染
+  ---
+  duration_ms: 0.744839
+  type: 'test'
+  ...
+# Subtest: 文本位保持 escapeHtml 语义（引号不应变成可见的 &quot;）
+ok 71 - 文本位保持 escapeHtml 语义（引号不应变成可见的 &quot;）
+  ---
+  duration_ms: 0.316206
+  type: 'test'
+  ...
+# Subtest: 危险字符在文本位仍被转义（<script> 不生效）
+ok 72 - 危险字符在文本位仍被转义（<script> 不生效）
+  ---
+  duration_ms: 0.46456
+  type: 'test'
+  ...
+# Subtest: 已有 markdown 语法没被破坏：粗体/行内代码/列表/表格/代码块/标题/引用
+ok 73 - 已有 markdown 语法没被破坏：粗体/行内代码/列表/表格/代码块/标题/引用
+  ---
+  duration_ms: 1.084926
+  type: 'test'
+  ...
+# Subtest: 源码契约：属性位不得再出现 escapeHtml(
+ok 74 - 源码契约：属性位不得再出现 escapeHtml(
+  ---
+  duration_ms: 2.738933
+  type: 'test'
+  ...
+# Subtest: R2P-05：localStorage 里的坏值不能让 window.NewbeeTeamPanel 消失
+ok 75 - R2P-05：localStorage 里的坏值不能让 window.NewbeeTeamPanel 消失
+  ---
+  duration_ms: 6.236822
+  type: 'test'
+  ...
+# Subtest: R2P-05 反向：坏值下的导出与正常值一致（open() 可用不抛错）
+ok 76 - R2P-05 反向：坏值下的导出与正常值一致（open() 可用不抛错）
+  ---
+  duration_ms: 4.671164
+  type: 'test'
+  ...
+# Subtest: R2P-04：正在编辑时，8s 轮询不得重绘面板（草稿与焦点必须保住）
+ok 77 - R2P-04：正在编辑时，8s 轮询不得重绘面板（草稿与焦点必须保住）
+  ---
+  duration_ms: 13.334692
+  type: 'test'
+  ...
+# Subtest: R4P-05：正在编辑时，手动刷新 ⟳ 也不得清掉草稿
+ok 78 - R4P-05：正在编辑时，手动刷新 ⟳ 也不得清掉草稿
+  ---
+  duration_ms: 3.378609
+  type: 'test'
+  ...
+# Subtest: R4P-05：焦点不在表单里但有未提交值，刷新同样不得清掉草稿
+ok 79 - R4P-05：焦点不在表单里但有未提交值，刷新同样不得清掉草稿
+  ---
+  duration_ms: 4.516956
+  type: 'test'
+  ...
+# Subtest: R4P-05 反向：草稿清空后刷新必须照常重绘（守卫不能冻住面板）
+ok 80 - R4P-05 反向：草稿清空后刷新必须照常重绘（守卫不能冻住面板）
+  ---
+  duration_ms: 2.962682
+  type: 'test'
+  ...
+# Subtest: R2P-04 反向：没有编辑时轮询照常刷新（守卫不能把面板冻住）
+ok 81 - R2P-04 反向：没有编辑时轮询照常刷新（守卫不能把面板冻住）
+  ---
+  duration_ms: 2.863808
+  type: 'test'
+  ...
+# Subtest: 顶栏新建入口保存目标，拒绝并发提交，并可打开原任务
+ok 82 - 顶栏新建入口保存目标，拒绝并发提交，并可打开原任务
+  ---
+  duration_ms: 8.501287
+  type: 'test'
+  ...
+# Subtest: 移除需要确认，保留在已移除列表并按原 ID 恢复
+ok 83 - 移除需要确认，保留在已移除列表并按原 ID 恢复
+  ---
+  duration_ms: 6.248029
+  type: 'test'
+  ...
+# Subtest: 侧栏解散快捷入口复用团队列表的确认和保留会话参数
+ok 84 - 侧栏解散快捷入口复用团队列表的确认和保留会话参数
+  ---
+  duration_ms: 6.987961
+  type: 'test'
+  ...
+# Subtest: 模板项目从推进中移除，再恢复为历史记录，不触发开工
+ok 85 - 模板项目从推进中移除，再恢复为历史记录，不触发开工
+  ---
+  duration_ms: 6.844038
+  type: 'test'
+  ...
+# Subtest: R5/B2：seed 尾随 render() 不得清掉另一处未提交草稿
+ok 86 - R5/B2：seed 尾随 render() 不得清掉另一处未提交草稿
+  ---
+  duration_ms: 5.234772
+  type: 'test'
+  ...
+# Subtest: R5/B3：captureInitialValues 给真实预填字段盖初值（追加轮次=2 不算草稿）
+ok 87 - R5/B3：captureInitialValues 给真实预填字段盖初值（追加轮次=2 不算草稿）
+  ---
+  duration_ms: 5.204641
+  type: 'test'
+  ...
+1..87
+# tests 87
+# suites 0
+# pass 87
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 491.683993

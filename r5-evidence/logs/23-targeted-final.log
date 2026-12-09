@@ -1,0 +1,9 @@
+Compiling 3 files (.ex)
+Compiling lib/newbee/tui.ex (it's taking more than 10s)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+............................
+Finished in 27.4 seconds (1.3s async, 26.1s sync)
+
+Result: 28 passed

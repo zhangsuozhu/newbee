@@ -1,0 +1,66 @@
+[test.fast] creating TMPDIR /tmp/r5-gate-tmp
+[test.fast] loadavg=3.63 3.28 2.54
+[test.fast] start agent-dee (22 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+......................................................error: undefined function undefined_function_xxx/0 (there is no such import)
+ââ nofile:1
+
+..............................................................
+Finished in 139.3 seconds (2.4s async, 136.9s sync)
+
+Result: 116 passed, 13 excluded
+[test.fast] done agent-dee exit=0 in 143s
+[test.fast] start environment (31 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+...................................................................
+16:57:10.972 [info] cleaning crash temp file /tmp/r5-gate-tmp/newbee_env_1796806629378102047_1346/.newbee/changes/chg_stale_tmp_test/change.json.tmp.2
+..................................................................................
+Finished in 33.9 seconds (3.1s async, 30.7s sync)
+
+Result: 149 passed
+[test.fast] done environment exit=0 in 39s
+[test.fast] start llm (19 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+...................................................................................
+16:57:55.779 [warning] [newbee.llm] TLS æçº¹ä¸å¹é event={:bad_cert, :selfsigned_peer} actual=sha256:5d80b8f632873a52b5759fe1ef56928e31f63bfdea165f967ae602a4b2b936be
+
+16:57:55.786 [notice] TLS :server: In state :wait_finished received CLIENT ALERT: Fatal - Handshake Failure
+
+
+16:57:55.786 [notice] TLS :client: In state :wait_cert_cr at ssl_handshake.erl:2276 generated CLIENT ALERT: Fatal - Handshake Failure
+ - {:pin_mismatch,
+ "5d80b8f632873a52b5759fe1ef56928e31f63bfdea165f967ae602a4b2b936be"}
+..
+16:57:55.825 [notice] TLS :client: In state :wait_cert_cr at ssl_handshake.erl:2246 generated CLIENT ALERT: Fatal - Bad Certificate
+ - :selfsigned_peer
+
+16:57:55.825 [notice] TLS :server: In state :wait_finished received CLIENT ALERT: Fatal - Bad Certificate
+
+..
+16:57:55.926 [notice] TLS :client: In state :wait_cert_cr at ssl_handshake.erl:2248 generated CLIENT ALERT: Fatal - Unknown CA
+
+
+16:57:55.926 [notice] TLS :server: In state :wait_finished received CLIENT ALERT: Fatal - Unknown CA
+
+.......
+16:57:58.289 [warning] model config load failed; using defaults: model.json è§£æå¤±è´¥ /tmp/r5-gate-tmp/newbee-config-recovery-1283/model.json: %Jason.DecodeError{position: 1, token: nil, data: "{broken"}
+....................***.....................................
+16:58:05.008 [info] Running Newbee.LLM.JevCatalogTest.ScoringEndpoint with Bandit 1.12.5 at 127.0.0.1:26375 (http)
+......................................
+Finished in 37.6 seconds (11.4s async, 26.2s sync)
+
+Result: 189 passed, 3 skipped
+[test.fast] done llm exit=0 in 42s
+[test.fast] start tools-tui (31 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+............................................................................................
+16:58:33.298 [notice] SIGTERM received - shutting down
+

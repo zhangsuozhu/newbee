@@ -1,0 +1,2263 @@
+[test.fast] loadavg=1.71 1.81 2.06
+[test.fast] start agent-dee (22 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+......................................................error: undefined function undefined_function_xxx/0 (there is no such import)
+ââ nofile:1
+
+..............................................................
+Finished in 180.9 seconds (2.9s async, 177.9s sync)
+
+Result: 116 passed, 13 excluded
+[test.fast] done agent-dee exit=0 in 187s
+[test.fast] start environment (31 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+...................................................................
+17:08:34.617 [info] cleaning crash temp file /tmp/r5-gate-tmp/newbee_env_1796807311502231151_515/.newbee/changes/chg_stale_tmp_test/change.json.tmp.2
+..................................................................................
+Finished in 41.0 seconds (3.0s async, 37.9s sync)
+
+Result: 149 passed
+[test.fast] done environment exit=0 in 46s
+[test.fast] start llm (19 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+.........................................................................
+17:09:32.350 [warning] [newbee.llm] TLS æçº¹ä¸å¹é event={:bad_cert, :selfsigned_peer} actual=sha256:fb3374f178f9ccfcddb2d71ba55cda9588259fccc6dfdf53ddc5f0d63df312ab
+
+17:09:32.361 [notice] TLS :server: In state :wait_finished received CLIENT ALERT: Fatal - Handshake Failure
+
+
+17:09:32.360 [notice] TLS :client: In state :wait_cert_cr at ssl_handshake.erl:2276 generated CLIENT ALERT: Fatal - Handshake Failure
+ - {:pin_mismatch,
+ "fb3374f178f9ccfcddb2d71ba55cda9588259fccc6dfdf53ddc5f0d63df312ab"}
+..
+17:09:32.402 [notice] TLS :client: In state :wait_cert_cr at ssl_handshake.erl:2246 generated CLIENT ALERT: Fatal - Bad Certificate
+ - :selfsigned_peer
+
+17:09:32.402 [notice] TLS :server: In state :wait_finished received CLIENT ALERT: Fatal - Bad Certificate
+
+............
+17:09:32.551 [notice] TLS :client: In state :wait_cert_cr at ssl_handshake.erl:2248 generated CLIENT ALERT: Fatal - Unknown CA
+
+
+17:09:32.551 [notice] TLS :server: In state :wait_finished received CLIENT ALERT: Fatal - Unknown CA
+
+.......
+17:09:35.214 [warning] model config load failed; using defaults: model.json è§£æå¤±è´¥ /tmp/r5-gate-tmp/newbee-config-recovery-138/model.json: %Jason.DecodeError{position: 1, token: nil, data: "{broken"}
+...........***..............................................
+17:09:44.747 [info] Running Newbee.LLM.JevCatalogTest.ScoringEndpoint with Bandit 1.12.5 at 127.0.0.1:25949 (http)
+......................................
+Finished in 47.1 seconds (18.2s async, 28.9s sync)
+
+Result: 189 passed, 3 skipped
+[test.fast] done llm exit=0 in 52s
+[test.fast] start tools-tui (31 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+.......................................................................................................................
+17:10:27.512 [info] Running Newbee.Tools.HttpFinchBootstrapTest.EchoPlug with Bandit 1.12.5 at 0.0.0.0:25823 (http)
+.
+17:10:27.523 [info] Running Newbee.Tools.HttpFinchBootstrapTest.EchoPlug with Bandit 1.12.5 at 0.0.0.0:16747 (http)
+.
+17:10:27.609 [info] Running Newbee.Tools.HttpFinchBootstrapTest.EchoPlug with Bandit 1.12.5 at 0.0.0.0:2381 (http)
+............................................
+17:11:06.285 [info] Running Newbee.Tools.HttpJsonBodyTest.JsonPlug with Bandit 1.12.5 at 0.0.0.0:26349 (http)
+.
+17:11:06.308 [info] Running Newbee.Tools.HttpJsonBodyTest.JsonPlug with Bandit 1.12.5 at 0.0.0.0:25427 (http)
+.
+17:11:06.324 [info] Running Newbee.Tools.HttpJsonBodyTest.JsonPlug with Bandit 1.12.5 at 0.0.0.0:16813 (http)
+.
+17:11:06.337 [info] Running Newbee.Tools.HttpJsonBodyTest.JsonPlug with Bandit 1.12.5 at 0.0.0.0:26411 (http)
+.
+17:11:06.349 [info] Running Newbee.Tools.HttpJsonBodyTest.JsonPlug with Bandit 1.12.5 at 0.0.0.0:28677 (http)
+........................................................................................
+Finished in 63.6 seconds (15.2s async, 48.4s sync)
+
+Result: 257 passed
+[test.fast] done tools-tui exit=0 in 72s
+[test.fast] start web (54 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+.........................................................................
+17:11:31.033 [info] POST /api/evolution.feed
+
+17:11:31.061 [info] Sent 200 in 26ms
+.
+17:11:31.062 [info] POST /api/evolution.status
+
+17:11:31.065 [info] Sent 200 in 3ms
+.............
+17:11:34.969 [info] POST /api/session.list
+
+17:11:34.976 [info] Sent 200 in 6ms
+
+17:11:34.976 [info] POST /api/auth.logout
+
+17:11:34.977 [info] Sent 200 in 723Âµs
+
+17:11:34.977 [info] POST /api/session.list
+
+17:11:34.977 [info] Sent 401 in 173Âµs
+.
+17:11:35.131 [info] GET /index.html
+
+17:11:35.131 [info] Sent 200 in 325Âµs
+.
+17:11:35.637 [info] POST /api/session.list
+
+17:11:35.637 [info] Sent 200 in 416Âµs
+.
+17:11:35.639 [info] POST /api/session.list
+
+17:11:35.640 [info] Sent 200 in 384Âµs
+
+17:11:35.640 [info] POST /api/auth.status
+
+17:11:35.640 [info] Sent 200 in 206Âµs
+.
+17:11:35.773 [info] POST /api/auth.captcha
+
+17:11:35.775 [info] Sent 200 in 1ms
+
+17:11:35.775 [info] POST /api/auth.status
+
+17:11:35.775 [info] Sent 200 in 135Âµs
+
+17:11:35.775 [info] POST /api/auth.status
+
+17:11:35.776 [info] Sent 200 in 223Âµs
+.
+17:11:36.116 [info] POST /api/auth.captcha
+
+17:11:36.130 [info] Sent 200 in 13ms
+
+17:11:36.131 [info] POST /api/auth.login
+
+17:11:36.147 [info] Sent 200 in 15ms
+.
+17:11:36.771 [info] POST /api/session.list
+
+17:11:36.771 [info] Sent 401 in 152Âµs
+.
+17:11:36.892 [info] POST /api/session.list
+
+17:11:36.892 [info] Sent 401 in 68Âµs
+.....................
+17:11:49.384 [warning] [newbee.web] ç»å½å°è¯è¿å¤ï¼IP 10.9.9.9 éå® 30s
+......
+17:11:51.628 [info] [newbee.web] æ«ç æææåï¼ip= ua=
+.
+17:11:54.458 [info] [newbee.web] æ«ç æææåï¼ip= ua=
+..
+17:11:54.532 [info] POST /api/evolution.status
+
+17:11:54.537 [info] Sent 200 in 5ms
+
+17:11:54.537 [info] POST /api/evolution.explain
+
+17:11:54.548 [info] Sent 200 in 10ms
+
+17:11:54.548 [info] POST /api/evolution.explain
+
+17:11:54.548 [info] Sent 200 in 96Âµs
+
+17:11:54.548 [info] POST /api/evolution.explain
+
+17:11:54.548 [info] Sent 200 in 75Âµs
+.............
+17:11:54.681 [info] POST /api/quick_access.create
+
+17:11:54.681 [info] Sent 200 in 225Âµs
+..
+17:11:56.906 [info] POST /api/quick_access.redeem
+
+17:11:56.907 [info] Sent 200 in 146Âµs
+.
+17:11:57.044 [info] POST /api/quick_access.redeem
+
+17:11:57.044 [info] [newbee.web] ææºæ«ç åç»å½è¿å¥ï¼ip=
+
+17:11:57.044 [info] Sent 200 in 262Âµs
+.
+17:11:57.227 [info] POST /api/quick_access.create
+
+17:11:57.227 [info] Sent 401 in 73Âµs
+.
+17:11:57.231 [info] [newbee.web] ææºæ«ç åç»å½è¿å¥ï¼ip=
+.
+17:11:57.232 [info] [newbee.web] ææºæ«ç åç»å½è¿å¥ï¼ip=9.9.9.9
+.........
+17:11:58.480 [info] POST /api/upload/web-upload-test-1666
+
+17:11:58.480 [info] Sent 401 in 112Âµs
+.
+17:11:58.484 [info] POST /api/upload/web-upload-test-1158
+
+17:11:58.488 [info] Sent 400 in 3ms
+.
+17:11:58.490 [info] POST /api/upload/web-upload-test-1222
+
+17:11:58.493 [info] Sent 201 in 2ms
+
+17:11:58.494 [info] DELETE /api/upload/web-upload-test-1222/85e520881961ec523c5f3de7
+
+17:11:58.496 [info] Sent 200 in 1ms
+........
+17:12:19.888 [warning] [newbee.web] ç»å½å°è¯è¿å¤ï¼IP 10.1.2.3 éå® 30s
+.
+17:12:20.005 [info] POST /api/webauthn.register_challenge
+
+17:12:20.005 [info] Sent 401 in 70Âµs
+
+17:12:20.005 [info] POST /api/webauthn.register
+
+17:12:20.005 [info] Sent 401 in 38Âµs
+
+17:12:20.005 [info] POST /api/webauthn.delete
+
+17:12:20.005 [info] Sent 401 in 30Âµs
+
+17:12:20.005 [info] POST /api/webauthn.register_challenge
+
+17:12:20.006 [info] Sent 200 in 293Âµs
+.
+17:12:20.140 [info] POST /api/session.history
+
+17:12:20.140 [info] Sent 200 in 205Âµs
+
+17:12:20.140 [info] POST /api/session.resume
+
+17:12:20.141 [info] Sent 200 in 257Âµs
+
+17:12:20.141 [info] POST /api/session.delete
+
+17:12:20.141 [info] Sent 200 in 201Âµs
+
+17:12:20.141 [info] POST /api/session.delete
+
+17:12:20.142 [info] Sent 200 in 199Âµs
+.
+17:12:20.145 [info] GET /residue-test.js.newbee-edit-backup-999
+
+17:12:20.145 [info] Sent 403 in 301Âµs
+.
+17:12:20.147 [info] GET /some/client/route
+
+17:12:20.147 [info] Sent 200 in 366Âµs
+..
+17:12:20.149 [info] GET /pair.html.eex
+
+17:12:20.150 [info] Sent 403 in 228Âµs
+.
+17:12:20.151 [info] GET /theme.js
+
+17:12:20.152 [info] Sent 200 in 395Âµs
+
+17:12:20.152 [info] GET /index.html
+
+17:12:20.153 [info] Sent 200 in 380Âµs
+......................
+17:12:34.954 [info] POST /api/pair.create
+
+17:12:34.954 [info] Sent 200 in 198Âµs
+
+17:12:34.954 [info] GET /pair
+
+17:12:34.954 [info] Sent 200 in 206Âµs
+.
+17:12:35.138 [info] POST /api/pair.create
+
+17:12:35.138 [info] Sent 200 in 191Âµs
+.
+17:12:35.283 [info] POST /api/pair.create
+
+17:12:35.283 [info] Sent 200 in 129Âµs
+
+17:12:35.283 [info] GET /pair
+
+17:12:35.284 [info] Sent 200 in 91Âµs
+
+17:12:35.284 [info] POST /api/pair.phone_status
+
+17:12:35.284 [info] Sent 200 in 153Âµs
+
+17:12:35.284 [info] POST /api/pair.confirm
+
+17:12:35.284 [info] [newbee.web] æ«ç æææåï¼ip=127.0.0.1 ua=Mozilla/5.0 TestBrowser
+
+17:12:35.284 [info] Sent 200 in 240Âµs
+
+17:12:35.285 [info] POST /api/pair.status
+
+17:12:35.285 [info] Sent 200 in 84Âµs
+
+17:12:35.285 [info] POST /api/session.list
+
+17:12:35.285 [info] Sent 200 in 356Âµs
+...
+17:12:35.435 [info] GET /pair
+
+17:12:35.435 [info] Sent 200 in 97Âµs
+.....
+17:12:37.443 [info] GET /pair
+
+17:12:37.443 [info] Sent 200 in 138Âµs
+.
+17:12:37.444 [info] [newbee.web] æ«ç æææåï¼ip=10.0.0.2 ua=Chrome
+.
+17:12:37.665 [info] POST /api/team.workbench
+
+17:12:37.665 [info] Sent 200 in 295Âµs
+
+17:12:37.716 [info] POST /api/colony.team.run.remove
+
+17:12:37.720 [info] Sent 200 in 3ms
+
+17:12:37.734 [info] POST /api/colony.team.run.remove
+
+17:12:37.734 [info] Sent 200 in 338Âµs
+
+17:12:37.734 [info] POST /api/colony.team.run.remove
+
+17:12:37.742 [info] Sent 200 in 7ms
+
+17:12:37.742 [info] POST /api/colony.team.run.remove
+
+17:12:37.742 [info] Sent 200 in 330Âµs
+
+17:12:37.743 [info] POST /api/team.workbench
+
+17:12:37.744 [info] Sent 200 in 388Âµs
+
+17:12:37.745 [info] POST /api/colony.team.run.restore
+
+17:12:37.745 [info] Sent 200 in 255Âµs
+
+17:12:37.745 [info] POST /api/colony.team.run.restore
+
+17:12:37.752 [info] Sent 200 in 7ms
+
+17:12:37.753 [info] POST /api/team.workbench
+
+17:12:37.753 [info] Sent 200 in 295Âµs
+
+17:12:37.753 [info] POST /api/colony.team.run.finish
+
+17:12:37.754 [info] Sent 200 in 240Âµs
+.
+17:12:37.805 [info] POST /api/colony.team.proposal.start
+
+17:12:37.832 [info] Sent 200 in 26ms
+
+17:12:37.838 [info] POST /api/colony.team.proposals
+
+17:12:37.838 [info] Sent 200 in 234Âµs
+
+17:12:37.839 [info] POST /api/colony.team.proposal.decide
+
+17:12:37.865 [info] Sent 200 in 26ms
+.
+17:12:37.992 [info] POST /api/colony.team.proposal.decide
+
+17:12:37.992 [info] Sent 200 in 151Âµs
+.
+17:12:38.089 [info] POST /api/colony.team.proposal.decide
+
+17:12:38.089 [info] Sent 200 in 211Âµs
+
+17:12:38.089 [info] POST /api/colony.team.proposals
+
+17:12:38.089 [info] Sent 200 in 292Âµs
+.
+17:12:38.143 [info] POST /api/colony.team.proposal.start
+
+17:12:38.234 [info] Sent 200 in 90ms
+.
+17:12:38.335 [info] POST /api/colony.team.template.seed
+
+17:12:38.352 [info] Sent 200 in 16ms
+
+17:12:38.353 [info] POST /api/colony.team.templates
+
+17:12:38.357 [info] Sent 200 in 2ms
+
+17:12:38.359 [info] POST /api/colony.team.run.start
+
+17:12:38.613 [info] Sent 200 in 253ms
+
+17:12:38.615 [info] POST /api/colony.team.runs
+
+17:12:38.618 [info] Sent 200 in 2ms
+
+17:12:38.621 [info] POST /api/colony.team.run.view
+
+17:12:38.627 [info] Sent 200 in 5ms
+
+17:12:38.645 [info] POST /api/colony.team.run.review
+
+17:12:38.696 [info] Sent 200 in 50ms
+.........
+17:12:57.531 [error] evaluator node åå§å¯å¨å¤±è´¥: {:worker, {:error, {:invalid_cwd, "/tmp/r5-gate-tmp/newbee-terminal-wake-2562", :enoent}}}
+.....
+17:13:07.489 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:8609 (http)
+
+17:13:09.464 [info] Running Newbee.Web.ProjectChatTest.ModelEndpoint with Bandit 1.12.5 at 127.0.0.1:16359 (http)
+
+17:13:09.794 [info] POST /api/xgroup.bridge.chat
+
+17:13:11.127 [info] Sent 200 in 1332ms
+
+17:13:11.138 [info] POST /api/xgroup.bridge.chat
+
+17:13:12.244 [info] Sent 200 in 1106ms
+
+17:13:12.245 [info] POST /api/xgroup.bridge.chat
+
+17:13:12.246 [info] Sent 200 in 1ms
+
+17:13:12.248 [info] POST /api/xgroup.chat
+
+17:13:12.251 [info] Sent 200 in 3ms
+
+17:13:12.252 [info] POST /api/xgroup.chat
+
+17:13:12.253 [info] Sent 200 in 1ms
+
+17:13:12.255 [info] POST /api/xgroup.bridge.poll
+
+17:13:12.258 [info] Sent 200 in 2ms
+
+17:13:12.259 [info] POST /api/xgroup.bridge.poll
+
+17:13:12.260 [info] POST /api/xgroup.bridge.chat
+
+17:13:13.711 [info] Sent 200 in 1451ms
+
+17:13:13.712 [info] Sent 200 in 1453ms
+
+17:13:13.723 [info] POST /api/xgroup.bridge.chat
+
+17:13:16.077 [info] Sent 200 in 2353ms
+
+17:13:16.078 [info] POST /api/xgroup.bridge.chat
+
+17:13:16.079 [info] Sent 200 in 880Âµs
+
+17:13:16.083 [info] POST /api/xgroup.bridge.chat
+
+17:13:16.084 [info] Sent 200 in 890Âµs
+
+17:13:16.085 [info] POST /api/xgroup.bridge.chat
+
+17:13:16.085 [info] Sent 200 in 859Âµs
+
+17:13:16.089 [info] POST /api/xgroup.bridge.chat
+
+17:13:16.090 [info] Sent 200 in 1ms
+
+17:13:16.099 [info] POST /api/xgroup.bridge.poll
+
+17:13:16.102 [info] Sent 200 in 3ms
+
+17:13:16.103 [info] POST /api/xgroup.bridge.poll
+
+17:13:16.104 [info] POST /api/xgroup.bridge.chat
+
+17:13:16.105 [info] Sent 200 in 1ms
+
+17:13:16.107 [info] Sent 200 in 3ms
+
+17:13:16.110 [info] POST /api/xgroup.bridge.chat
+
+17:13:16.111 [info] Sent 200 in 1ms
+
+17:13:16.112 [info] POST /api/xgroup.bridge.chat
+
+17:13:16.113 [info] Sent 200 in 1ms
+
+17:13:16.117 [info] POST /api/xgroup.bridge.chat
+
+17:13:17.555 [info] Sent 200 in 1438ms
+
+17:13:17.557 [info] POST /api/xgroup.bridge.poll
+
+17:13:17.560 [info] Sent 200 in 3ms
+
+17:13:17.561 [info] POST /api/xgroup.bridge.poll
+
+17:13:17.564 [info] Sent 200 in 3ms
+
+17:13:17.566 [info] POST /api/xgroup.bridge.chat
+
+17:13:19.481 [info] Sent 200 in 1915ms
+
+17:13:19.487 [info] POST /api/xgroup.bridge.chat
+
+17:13:19.489 [info] Sent 200 in 1ms
+
+17:13:19.499 [info] POST /api/xgroup.bridge.poll
+
+17:13:19.502 [info] Sent 200 in 3ms
+
+17:13:19.503 [info] POST /api/xgroup.bridge.poll
+
+17:13:19.506 [info] Sent 200 in 2ms
+
+17:13:19.508 [info] POST /api/xgroup.bridge.poll
+
+17:13:19.511 [info] Sent 200 in 2ms
+
+17:13:19.512 [info] POST /api/xgroup.bridge.poll
+
+17:13:19.515 [info] Sent 200 in 2ms
+
+17:13:19.516 [info] POST /api/xgroup.bridge.poll
+
+17:13:21.519 [info] Sent 200 in 2002ms
+
+17:13:21.521 [info] POST /api/xgroup.bridge.poll
+
+17:13:21.524 [info] Sent 200 in 3ms
+.
+17:13:21.548 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:26311 (http)
+
+17:13:22.006 [info] POST /api/xgroup.chat
+
+17:13:22.007 [info] Sent 200 in 782Âµs
+
+17:13:22.007 [info] POST /api/xgroup.chat
+
+17:13:22.008 [info] Sent 200 in 340Âµs
+
+17:13:22.008 [info] POST /api/xgroup.chat
+
+17:13:22.009 [info] Sent 200 in 328Âµs
+
+17:13:22.009 [info] GET /
+
+17:13:22.010 [info] Sent 200 in 271Âµs
+
+17:13:22.010 [info] GET /
+
+17:13:22.011 [info] Sent 200 in 252Âµs
+
+17:13:22.012 [info] GET /
+
+17:13:22.012 [info] Sent 200 in 222Âµs
+
+17:13:22.012 [info] GET /workspace.html
+
+17:13:22.013 [info] Sent 200 in 265Âµs
+
+17:13:22.013 [info] GET /project-chat.js
+
+17:13:22.014 [info] Sent 200 in 201Âµs
+.
+17:13:22.026 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:28321 (http)
+
+17:13:23.548 [info] POST /api/xgroup.bridge.chat
+
+17:13:23.549 [info] Sent 200 in 921Âµs
+
+17:13:23.550 [info] POST /api/xgroup.bridge.chat
+
+17:13:23.551 [info] Sent 200 in 975Âµs
+
+17:13:23.552 [info] POST /api/xgroup.bridge.chat
+
+17:13:23.553 [info] Sent 200 in 290Âµs
+
+17:13:23.554 [info] POST /api/xgroup.bridge.chat
+
+17:13:23.554 [info] Sent 200 in 871Âµs
+
+17:13:23.555 [info] POST /api/xgroup.bridge.chat
+
+17:13:23.556 [info] Sent 200 in 330Âµs
+
+17:13:23.557 [info] POST /api/xgroup.bridge.chat
+
+17:13:23.558 [info] Sent 200 in 785Âµs
+
+17:13:23.559 [info] POST /api/xgroup.bridge.poll
+
+17:13:23.561 [info] Sent 200 in 2ms
+
+17:13:23.562 [info] POST /api/xgroup.bridge.chat
+
+17:13:23.562 [info] Sent 200 in 124Âµs
+
+17:13:23.563 [info] POST /api/xgroup.bridge.chat
+
+17:13:23.564 [info] Sent 200 in 142Âµs
+
+17:13:23.565 [info] POST /api/xgroup.bridge.chat
+
+17:13:23.565 [info] Sent 200 in 414Âµs
+.............................................
+17:13:23.716 [info] POST /api/upload/colony-upload-auth-3078
+
+17:13:23.718 [info] Sent 201 in 1ms
+...
+17:13:23.877 [info] POST /api/upload/colony-upload-auth-6466
+
+17:13:23.877 [info] Sent 401 in 71Âµs
+..
+17:13:23.903 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:33089 (http)
+
+17:13:23.905 [info] POST /api/conversation.work.start
+
+17:13:23.919 [info] Sent 200 in 14ms
+
+17:13:23.968 [info] POST /api/conversation.work.review
+
+17:13:24.054 [info] Sent 200 in 85ms
+
+17:13:24.063 [info] POST /api/conversation.work.complete
+
+17:13:24.104 [info] Sent 200 in 39ms
+
+17:13:24.111 [info] POST /api/conversation.work.complete
+
+17:13:24.118 [info] Sent 200 in 5ms
+.
+17:13:24.276 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:19877 (http)
+
+17:13:24.291 [info] POST /api/conversation.work.start
+
+17:13:24.315 [info] Sent 200 in 23ms
+
+17:13:24.439 [info] POST /api/conversation.work.review
+
+17:13:24.456 [info] Sent 200 in 16ms
+
+17:13:24.465 [info] POST /api/conversation.work.apply
+
+17:13:24.482 [info] Sent 200 in 15ms
+.
+17:13:24.613 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:22105 (http)
+
+17:13:24.624 [info] POST /api/conversation.work.start
+
+17:13:24.646 [info] Sent 200 in 21ms
+
+17:13:24.659 [info] POST /api/conversation.work.answer
+
+17:13:24.675 [info] Sent 200 in 15ms
+
+17:13:24.679 [info] POST /api/conversation.work.answer
+
+17:13:24.682 [info] Sent 200 in 2ms
+
+17:13:24.691 [info] POST /api/session.history
+
+17:13:24.700 [info] Sent 200 in 7ms
+
+17:13:24.702 [info] POST /api/conversation.work.answer
+
+17:13:24.703 [info] Sent 200 in 983Âµs
+.
+17:13:24.741 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:27779 (http)
+
+17:13:24.750 [info] POST /api/group.create
+
+17:13:24.751 [info] Sent 200 in 911Âµs
+
+17:13:24.753 [info] POST /api/group.member.add
+
+17:13:24.753 [info] Sent 200 in 695Âµs
+
+17:13:24.754 [info] POST /api/group.delete
+
+17:13:24.755 [info] Sent 200 in 241Âµs
+
+17:13:24.755 [info] POST /api/team.workbench
+
+17:13:24.756 [info] Sent 200 in 416Âµs
+
+17:13:24.757 [info] POST /api/hive.task.create
+
+17:13:24.758 [info] Sent 200 in 906Âµs
+
+17:13:24.759 [info] POST /api/group.delete
+
+17:13:24.759 [info] Sent 200 in 255Âµs
+
+17:13:24.760 [info] POST /api/team.workbench
+
+17:13:24.761 [info] Sent 200 in 491Âµs
+
+17:13:24.762 [info] POST /api/hive.task.update
+
+17:13:24.762 [info] Sent 200 in 729Âµs
+
+17:13:24.763 [info] POST /api/group.delete
+
+17:13:24.764 [info] Sent 200 in 470Âµs
+
+17:13:24.765 [info] POST /api/team.workbench
+
+17:13:24.765 [info] Sent 200 in 347Âµs
+.
+17:13:24.794 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:2957 (http)
+
+17:13:24.796 [info] POST /api/conversation.work.start
+
+17:13:24.805 [info] Sent 200 in 8ms
+
+17:13:24.833 [info] POST /api/conversation.work.review
+
+17:13:24.835 [info] Sent 200 in 1ms
+
+17:13:24.835 [info] POST /api/conversation.work.apply
+
+17:13:24.857 [info] Sent 200 in 21ms
+
+17:13:24.858 [info] POST /api/conversation.work.delete
+
+17:13:24.864 [info] Sent 200 in 6ms
+
+17:13:24.865 [info] POST /api/conversation.work.list
+
+17:13:24.865 [info] Sent 200 in 249Âµs
+
+17:13:24.866 [info] POST /api/conversation.work.list
+
+17:13:24.866 [info] Sent 200 in 311Âµs
+
+17:13:24.867 [info] POST /api/conversation.work.restore
+
+17:13:26.810 [info] Sent 200 in 1942ms
+
+17:13:26.811 [info] POST /api/conversation.work.list
+
+17:13:26.812 [info] Sent 200 in 859Âµs
+.
+17:13:26.947 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:28805 (http)
+
+17:13:26.957 [info] GET /
+
+17:13:26.959 [info] Sent 200 in 1ms
+
+17:13:26.964 [info] GET /conversation-work.js
+
+17:13:26.967 [info] Sent 200 in 2ms
+.
+17:13:27.042 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:10977 (http)
+
+17:13:27.044 [info] POST /api/conversation.work.start
+
+17:13:27.054 [info] Sent 200 in 9ms
+
+17:13:27.091 [info] POST /api/team.workbench
+
+17:13:27.092 [info] Sent 200 in 480Âµs
+
+17:13:27.093 [info] POST /api/conversation.work.review
+
+17:13:27.095 [info] Sent 200 in 2ms
+
+17:13:27.096 [info] POST /api/conversation.work.apply
+
+17:13:27.120 [info] Sent 200 in 24ms
+
+17:13:27.122 [info] POST /api/team.workbench
+
+17:13:27.122 [info] Sent 200 in 409Âµs
+
+17:13:27.123 [info] POST /api/conversation.work.apply
+
+17:13:27.125 [info] Sent 200 in 1ms
+
+17:13:27.126 [info] POST /api/session.history
+
+17:13:27.127 [info] Sent 200 in 1ms
+.
+17:13:27.156 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:28919 (http)
+
+17:13:27.159 [info] POST /api/conversation.work.start
+
+17:13:27.168 [info] Sent 200 in 8ms
+
+17:13:27.168 [info] POST /api/conversation.work.control
+
+17:13:27.188 [info] Sent 200 in 19ms
+
+17:13:27.189 [info] POST /api/conversation.work.delete
+
+17:13:27.195 [info] Sent 200 in 6ms
+
+17:13:27.196 [info] POST /api/conversation.work.start
+
+17:13:27.209 [info] Sent 200 in 12ms
+
+17:13:27.210 [info] POST /api/conversation.work.control
+
+17:13:27.231 [info] Sent 200 in 21ms
+
+17:13:27.232 [info] POST /api/conversation.work.delete
+
+17:13:27.239 [info] Sent 200 in 6ms
+
+17:13:27.239 [info] POST /api/team.workbench
+
+17:13:27.240 [info] Sent 200 in 436Âµs
+
+17:13:27.244 [info] POST /api/conversation.work.restore
+
+17:13:27.244 [info] Sent 200 in 273Âµs
+
+17:13:27.245 [info] POST /api/conversation.work.restore
+
+17:13:27.253 [info] Sent 200 in 8ms
+
+17:13:27.254 [info] POST /api/team.workbench
+
+17:13:27.254 [info] Sent 200 in 441Âµs
+.
+17:13:27.283 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:11535 (http)
+
+17:13:27.285 [info] POST /api/colony.team.template.seed
+
+17:13:27.293 [info] Sent 200 in 8ms
+
+17:13:27.294 [info] POST /api/colony.team.template.archive
+
+17:13:27.301 [info] Sent 200 in 7ms
+
+17:13:27.302 [info] POST /api/colony.team.templates
+
+17:13:27.303 [info] Sent 200 in 220Âµs
+
+17:13:27.303 [info] POST /api/colony.team.templates
+
+17:13:27.304 [info] Sent 200 in 282Âµs
+
+17:13:27.304 [info] POST /api/colony.team.run.start
+
+17:13:27.305 [info] Sent 200 in 292Âµs
+
+17:13:27.305 [info] POST /api/colony.team.template.restore
+
+17:13:27.313 [info] Sent 200 in 7ms
+
+17:13:27.313 [info] POST /api/colony.team.templates
+
+17:13:27.314 [info] Sent 200 in 235Âµs
+.
+17:13:27.337 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:6509 (http)
+
+17:13:27.338 [info] POST /api/conversation.work.start
+
+17:13:27.346 [info] Sent 200 in 7ms
+
+17:13:27.347 [info] POST /api/conversation.work.start
+
+17:13:27.347 [info] Sent 200 in 550Âµs
+
+17:13:27.348 [info] POST /api/conversation.work.projectInvite
+
+17:13:27.348 [info] Sent 200 in 234Âµs
+
+17:13:27.348 [info] POST /api/conversation.work.projectRevoke
+
+17:13:27.349 [info] Sent 200 in 259Âµs
+.
+17:13:27.369 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:2911 (http)
+
+17:13:27.371 [info] POST /api/conversation.work.start
+
+17:13:27.379 [info] Sent 200 in 7ms
+
+17:13:27.383 [info] POST /api/conversation.work.input
+
+17:13:27.383 [info] Sent 200 in 249Âµs
+
+17:13:27.383 [info] POST /api/conversation.work.review
+
+17:13:27.384 [info] Sent 200 in 175Âµs
+
+17:13:27.384 [info] POST /api/conversation.work.answer
+
+17:13:27.384 [info] Sent 200 in 219Âµs
+
+17:13:27.385 [info] POST /api/conversation.work.apply
+
+17:13:27.385 [info] Sent 200 in 196Âµs
+
+17:13:27.385 [info] POST /api/conversation.work.list
+
+17:13:27.386 [info] Sent 200 in 213Âµs
+.
+17:13:27.407 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:14649 (http)
+
+17:13:27.408 [info] POST /api/conversation.work.start
+
+17:13:27.408 [info] Sent 200 in 250Âµs
+
+17:13:27.409 [info] POST /api/conversation.work.start
+
+17:13:27.416 [info] Sent 200 in 7ms
+
+17:13:27.417 [info] POST /api/conversation.work.start
+
+17:13:27.418 [info] Sent 200 in 705Âµs
+
+17:13:27.418 [info] POST /api/conversation.work.start
+
+17:13:27.419 [info] Sent 200 in 464Âµs
+.
+17:13:27.429 [info] POST /api/group.create
+
+17:13:27.436 [info] Sent 200 in 6ms
+.
+17:13:32.806 [info] POST /api/group.create
+
+17:13:32.816 [info] Sent 200 in 10ms
+
+17:13:32.816 [info] POST /api/hive.board
+
+17:13:32.816 [info] Sent 200 in 129Âµs
+
+17:13:32.816 [info] POST /api/hive.delegate
+
+17:13:43.484 [info] Sent 200 in 10668ms
+
+17:13:43.485 [info] POST /api/group.get
+
+17:13:43.485 [info] Sent 200 in 301Âµs
+.
+17:13:44.177 [info] POST /api/group.create
+
+17:13:44.200 [info] Sent 200 in 20ms
+
+17:13:44.215 [info] POST /api/hive.board
+
+17:13:44.218 [info] Sent 200 in 2ms
+
+17:13:44.219 [info] POST /api/hive.task.create
+
+17:13:44.239 [info] Sent 200 in 18ms
+
+17:13:44.241 [info] POST /api/hive.board
+
+17:13:44.244 [info] Sent 200 in 2ms
+
+17:13:44.246 [info] POST /api/hive.task.update
+
+17:13:52.871 [info] Sent 200 in 8625ms
+
+17:13:52.872 [info] POST /api/hive.board
+
+17:13:52.872 [info] Sent 200 in 276Âµs
+
+17:13:52.872 [info] POST /api/group.get
+
+17:13:52.873 [info] Sent 200 in 276Âµs
+.
+17:13:54.923 [info] POST /api/group.create
+
+17:13:54.930 [info] Sent 200 in 6ms
+
+17:13:54.936 [info] POST /api/hive.board
+
+17:13:54.936 [info] Sent 200 in 113Âµs
+
+17:13:54.936 [info] POST /api/hive.task.create
+
+17:13:54.943 [info] Sent 200 in 6ms
+
+17:13:54.943 [info] POST /api/hive.board
+
+17:13:54.943 [info] Sent 200 in 139Âµs
+
+17:13:54.943 [info] POST /api/hive.task.update
+
+17:13:54.949 [info] Sent 200 in 6ms
+
+17:13:54.949 [info] POST /api/hive.board
+
+17:13:54.950 [info] Sent 200 in 143Âµs
+
+17:13:54.950 [info] POST /api/hive.task.retry
+
+17:13:54.956 [info] Sent 200 in 5ms
+
+17:13:54.956 [info] POST /api/hive.task.update
+
+17:13:54.956 [info] Sent 200 in 134Âµs
+
+17:13:54.956 [info] POST /api/hive.task.update
+
+17:13:54.963 [info] Sent 200 in 6ms
+.
+17:13:57.133 [info] POST /api/group.create
+
+17:13:57.141 [info] Sent 200 in 7ms
+
+17:13:57.148 [info] POST /api/hive.board
+
+17:13:57.148 [info] Sent 200 in 284Âµs
+
+17:13:57.148 [info] POST /api/hive.task.create
+
+17:13:57.155 [info] Sent 200 in 7ms
+
+17:13:57.156 [info] POST /api/hive.board
+
+17:13:57.156 [info] Sent 200 in 376Âµs
+
+17:13:57.156 [info] POST /api/hive.task.update
+
+17:13:57.163 [info] Sent 200 in 6ms
+
+17:13:57.163 [info] POST /api/hive.board
+
+17:13:57.164 [info] Sent 200 in 273Âµs
+
+17:13:57.164 [info] POST /api/hive.task.update
+
+17:13:57.164 [info] Sent 200 in 254Âµs
+
+17:13:57.164 [info] POST /api/hive.board
+
+17:13:57.165 [info] Sent 200 in 236Âµs
+
+17:13:57.165 [info] POST /api/hive.task.update
+
+17:14:01.669 [info] Sent 200 in 4503ms
+
+17:14:01.669 [info] POST /api/hive.board
+
+17:14:01.669 [info] Sent 200 in 219Âµs
+
+17:14:01.670 [info] POST /api/hive.task.verify
+
+17:14:01.670 [info] Sent 200 in 104Âµs
+
+17:14:01.670 [info] POST /api/hive.board
+
+17:14:01.670 [info] Sent 200 in 146Âµs
+
+17:14:01.670 [info] POST /api/hive.task.verify
+
+17:14:06.430 [info] Sent 200 in 4759ms
+.
+17:14:07.862 [info] POST /api/group.task.list
+
+17:14:07.863 [info] Sent 200 in 487Âµs
+
+17:14:07.864 [info] POST /api/group.task.create
+
+17:14:07.865 [info] Sent 200 in 606Âµs
+
+17:14:07.865 [info] POST /api/group.task.update
+
+17:14:07.866 [info] Sent 200 in 286Âµs
+
+17:14:07.866 [info] POST /api/group.task.claim
+
+17:14:07.867 [info] Sent 200 in 492Âµs
+
+17:14:07.869 [info] POST /api/group.task.renew
+
+17:14:07.871 [info] Sent 200 in 1ms
+
+17:14:07.871 [info] POST /api/group.member.delegate
+
+17:14:07.873 [info] Sent 200 in 1ms
+.
+17:14:10.433 [info] POST /api/group.create
+
+17:14:10.445 [info] Sent 200 in 11ms
+
+17:14:10.446 [info] POST /api/hive.board
+
+17:14:10.446 [info] Sent 200 in 196Âµs
+
+17:14:10.446 [info] POST /api/hive.delegate
+
+17:14:10.447 [info] Sent 200 in 535Âµs
+
+17:14:10.447 [info] POST /api/hive.delegate
+
+17:14:10.447 [info] Sent 200 in 113Âµs
+
+17:14:10.447 [info] POST /api/hive.delegate
+
+17:14:10.447 [info] Sent 200 in 106Âµs
+
+17:14:10.447 [info] POST /api/hive.delegate
+
+17:14:10.448 [info] Sent 200 in 103Âµs
+
+17:14:10.448 [info] POST /api/hive.board
+
+17:14:10.448 [info] Sent 200 in 130Âµs
+.
+17:14:12.462 [info] POST /api/group.create
+
+17:14:12.469 [info] Sent 200 in 7ms
+
+17:14:12.469 [info] POST /api/group.member.add
+
+17:14:12.476 [info] Sent 200 in 6ms
+
+17:14:12.476 [info] POST /api/group.member.add
+
+17:14:12.483 [info] Sent 200 in 6ms
+
+17:14:12.483 [info] POST /api/session.delete
+
+17:14:15.080 [info] Sent 200 in 2597ms
+
+17:14:15.081 [info] POST /api/hive.board
+
+17:14:15.081 [info] Sent 200 in 313Âµs
+
+17:14:15.081 [info] POST /api/hive.task.create
+
+17:14:15.089 [info] Sent 200 in 7ms
+
+17:14:15.089 [info] POST /api/session.delete
+
+17:14:15.106 [info] Sent 200 in 16ms
+.
+17:14:16.797 [info] POST /api/group.create
+
+17:14:16.804 [info] Sent 200 in 6ms
+
+17:14:16.805 [info] POST /api/group.member.spawn
+
+17:14:16.818 [info] Sent 200 in 13ms
+
+17:14:16.818 [info] POST /api/group.get
+
+17:14:16.818 [info] Sent 200 in 207Âµs
+.
+17:14:19.344 [info] POST /api/hive.board
+
+17:14:19.345 [info] Sent 200 in 214Âµs
+
+17:14:19.345 [info] POST /api/hive.delegate
+
+17:14:19.345 [info] Sent 200 in 177Âµs
+
+17:14:19.345 [info] POST /api/hive.task.create
+
+17:14:19.346 [info] Sent 200 in 135Âµs
+
+17:14:19.346 [info] POST /api/hive.task.update
+
+17:14:19.346 [info] Sent 200 in 198Âµs
+
+17:14:19.346 [info] POST /api/hive.task.claim
+
+17:14:19.346 [info] Sent 200 in 127Âµs
+
+17:14:19.346 [info] POST /api/hive.task.verify
+
+17:14:19.347 [info] Sent 200 in 169Âµs
+
+17:14:19.347 [info] POST /api/group.create
+
+17:14:19.354 [info] Sent 200 in 7ms
+
+17:14:19.355 [info] POST /api/hive.board
+
+17:14:19.355 [info] Sent 200 in 212Âµs
+.
+17:14:19.357 [info] POST /api/group.create
+
+17:14:19.364 [info] Sent 200 in 7ms
+
+17:14:19.371 [info] POST /api/hive.board
+
+17:14:19.371 [info] Sent 200 in 213Âµs
+
+17:14:19.371 [info] POST /api/hive.task.create
+
+17:14:19.378 [info] Sent 200 in 6ms
+
+17:14:19.378 [info] POST /api/hive.board
+
+17:14:19.379 [info] Sent 200 in 266Âµs
+
+17:14:19.379 [info] POST /api/hive.task.create
+
+17:14:19.385 [info] Sent 200 in 6ms
+
+17:14:19.386 [info] POST /api/hive.board
+
+17:14:19.386 [info] Sent 200 in 354Âµs
+
+17:14:19.386 [info] POST /api/hive.task.update
+
+17:14:24.976 [info] Sent 200 in 5589ms
+
+17:14:24.976 [info] POST /api/hive.board
+
+17:14:24.976 [info] Sent 200 in 282Âµs
+
+17:14:24.976 [info] POST /api/hive.task.verify
+
+17:14:29.981 [info] Sent 200 in 5004ms
+
+17:14:29.982 [info] POST /api/hive.board
+
+17:14:29.982 [info] Sent 200 in 422Âµs
+
+17:14:29.983 [info] POST /api/hive.task.claim
+
+17:14:29.983 [info] Sent 200 in 175Âµs
+.
+17:14:35.076 [info] POST /api/hive.board
+
+17:14:35.077 [info] Sent 200 in 331Âµs
+
+17:14:35.077 [info] POST /api/hive.task.update
+
+17:14:35.084 [info] Sent 200 in 7ms
+
+17:14:35.085 [info] POST /api/hive.board
+
+17:14:35.085 [info] Sent 200 in 293Âµs
+
+17:14:35.085 [info] POST /api/hive.task.update
+
+17:14:35.098 [info] Sent 200 in 12ms
+
+17:14:35.098 [info] POST /api/hive.board
+
+17:14:35.099 [info] Sent 200 in 388Âµs
+
+17:14:35.099 [info] POST /api/hive.task.verify
+
+17:14:35.116 [info] Sent 200 in 17ms
+
+17:14:35.117 [info] POST /api/group.workspace.review
+
+17:14:35.120 [info] Sent 200 in 3ms
+
+17:14:35.120 [info] POST /api/group.workspace.apply
+
+17:14:35.121 [info] Sent 200 in 423Âµs
+
+17:14:35.121 [info] POST /api/group.workspace.apply
+
+17:14:35.128 [info] Sent 200 in 6ms
+
+17:14:35.128 [info] POST /api/group.workspace.apply
+
+17:14:35.170 [info] Sent 200 in 41ms
+
+17:14:35.174 [info] POST /api/group.workspace.cleanup
+
+17:14:37.580 [info] Sent 200 in 2405ms
+.
+17:14:37.591 [info] POST /api/group.create
+
+17:14:37.599 [info] Sent 200 in 7ms
+
+17:14:37.599 [info] POST /api/hive.board
+
+17:14:37.599 [info] Sent 200 in 162Âµs
+
+17:14:37.599 [info] POST /api/hive.task.create
+
+17:14:37.606 [info] Sent 200 in 6ms
+
+17:14:37.606 [info] POST /api/group.delete
+
+17:14:37.621 [info] Sent 200 in 14ms
+.
+17:14:40.391 [info] POST /api/group.create
+
+17:14:40.400 [info] Sent 200 in 9ms
+
+17:14:40.401 [info] POST /api/hive.task.create
+
+17:14:40.401 [info] Sent 200 in 227Âµs
+
+17:14:40.401 [info] POST /api/hive.task.create
+
+17:14:40.401 [info] Sent 200 in 163Âµs
+
+17:14:40.401 [info] POST /api/hive.task.create
+
+17:14:40.402 [info] Sent 200 in 160Âµs
+
+17:14:40.402 [info] POST /api/hive.task.create
+
+17:14:40.408 [info] Sent 200 in 6ms
+
+17:14:40.409 [info] POST /api/hive.task.create
+
+17:14:40.409 [info] Sent 200 in 188Âµs
+
+17:14:40.409 [info] POST /api/hive.board
+
+17:14:40.409 [info] Sent 200 in 192Âµs
+.
+17:14:40.411 [info] POST /api/group.create
+
+17:14:40.418 [info] Sent 200 in 6ms
+
+17:14:40.422 [info] POST /api/group.member.add
+
+17:14:40.429 [info] Sent 200 in 6ms
+
+17:14:40.433 [info] POST /api/group.member.add
+
+17:14:40.440 [info] Sent 200 in 6ms
+
+17:14:40.440 [info] POST /api/group.member.remove
+
+17:14:40.447 [info] Sent 200 in 6ms
+
+17:14:40.447 [info] POST /api/group.member.remove
+
+17:14:40.453 [info] Sent 200 in 6ms
+.
+17:14:40.455 [info] POST /api/group.create
+
+17:14:40.462 [info] Sent 200 in 6ms
+
+17:14:40.462 [info] POST /api/group.member.spawn
+
+17:14:42.832 [info] Sent 200 in 2370ms
+.
+17:14:45.389 [info] POST /api/group.create
+
+17:14:45.404 [info] Sent 200 in 14ms
+
+17:14:45.407 [info] POST /api/collab.message.list
+
+17:14:45.410 [info] Sent 200 in 2ms
+
+17:14:45.411 [info] POST /api/collab.message.send
+
+17:14:45.413 [info] Sent 200 in 1ms
+.
+17:14:46.953 [info] POST /api/group.create
+
+17:14:46.959 [info] Sent 200 in 6ms
+
+17:14:46.960 [info] POST /api/collab.message.send
+
+17:14:46.972 [info] Sent 200 in 12ms
+
+17:14:46.972 [info] POST /api/hive.board
+
+17:14:46.972 [info] Sent 200 in 209Âµs
+
+17:14:46.973 [info] POST /api/hive.task.create
+
+17:14:46.979 [info] Sent 200 in 6ms
+
+17:14:46.979 [info] POST /api/group.activity.list
+
+17:14:46.980 [info] Sent 200 in 307Âµs
+
+17:14:46.980 [info] POST /api/group.activity.list
+
+17:14:46.980 [info] Sent 200 in 302Âµs
+..
+17:14:57.311 [info] POST /api/group.create
+
+17:14:57.323 [info] Sent 200 in 11ms
+
+17:14:57.329 [info] POST /api/collab.message.send
+
+17:14:57.336 [info] Sent 200 in 6ms
+
+17:14:57.336 [info] POST /api/collab.message.send
+
+17:14:57.343 [info] Sent 200 in 6ms
+
+17:14:57.343 [info] POST /api/collab.message.list
+
+17:14:57.343 [info] Sent 200 in 267Âµs
+
+17:14:57.343 [info] POST /api/group.list
+
+17:14:59.406 [info] Sent 200 in 2062ms
+.
+17:15:00.930 [info] POST /api/xgroup.remote.join
+
+17:15:00.930 [info] Sent 200 in 145Âµs
+.
+17:15:00.931 [info] POST /api/xgroup.create
+
+17:15:01.153 [info] [newbee.web] çæèªç­¾ HTTPS è¯ä¹¦: /tmp/r5-gate-tmp/newbee-test-global-576115-68/web/cert.pem
+
+17:15:01.309 [info] Sent 200 in 378ms
+
+17:15:01.310 [info] POST /api/xgroup.code.parse
+
+17:15:01.310 [info] Sent 200 in 188Âµs
+
+17:15:01.310 [info] POST /api/xgroup.join
+
+17:15:01.433 [info] Sent 200 in 122ms
+
+17:15:01.433 [info] POST /api/xgroup.join
+
+17:15:01.553 [info] Sent 200 in 119ms
+
+17:15:01.553 [info] POST /api/xgroup.join
+
+17:15:01.553 [info] Sent 200 in 104Âµs
+
+17:15:01.553 [info] POST /api/xgroup.list
+
+17:15:01.554 [info] Sent 200 in 118Âµs
+
+17:15:01.554 [info] POST /api/xgroup.get
+
+17:15:01.554 [info] Sent 200 in 161Âµs
+
+17:15:01.554 [info] POST /api/xgroup.task.create
+
+17:15:02.925 [info] Sent 200 in 1370ms
+
+17:15:02.925 [info] POST /api/xgroup.task.list
+
+17:15:02.925 [info] Sent 200 in 516Âµs
+
+17:15:02.925 [info] POST /api/xgroup.task.transition
+
+17:15:02.927 [info] Sent 200 in 1ms
+
+17:15:02.927 [info] POST /api/xgroup.task.create
+
+17:15:02.929 [info] Sent 200 in 1ms
+
+17:15:02.929 [info] POST /api/xgroup.task.transition
+
+17:15:02.932 [info] Sent 200 in 3ms
+
+17:15:02.933 [info] POST /api/xgroup.task.transition
+
+17:15:02.933 [info] Sent 200 in 192Âµs
+
+17:15:02.933 [info] POST /api/xgroup.preview.attach
+
+17:15:02.936 [info] Sent 200 in 2ms
+
+17:15:02.936 [info] POST /api/xgroup.preview.attach
+
+17:15:02.936 [info] Sent 200 in 161Âµs
+
+17:15:02.936 [info] POST /api/xgroup.firewall.plan
+
+17:15:02.937 [info] Sent 200 in 223Âµs
+
+17:15:02.937 [info] POST /api/xgroup.code
+
+17:15:02.937 [info] Sent 200 in 183Âµs
+
+17:15:02.937 [info] POST /api/xgroup.code
+
+17:15:02.938 [info] Sent 200 in 180Âµs
+
+17:15:02.938 [info] POST /api/xgroup.code.parse
+
+17:15:02.938 [info] Sent 200 in 168Âµs
+
+17:15:02.938 [info] POST /api/xgroup.session.bind
+
+17:15:04.359 [info] Sent 200 in 1420ms
+
+17:15:04.359 [info] POST /api/xgroup.session.list
+
+17:15:04.359 [info] Sent 200 in 217Âµs
+
+17:15:04.360 [info] POST /api/xgroup.device.status
+
+17:15:04.360 [info] Sent 200 in 329Âµs
+
+17:15:04.360 [info] POST /api/xgroup.device.status
+
+17:15:04.361 [info] Sent 200 in 147Âµs
+
+17:15:04.361 [info] POST /api/xgroup.session.unbind
+
+17:15:06.088 [info] Sent 200 in 1727ms
+
+17:15:06.088 [info] POST /api/xgroup.session.list
+
+17:15:06.089 [info] Sent 200 in 178Âµs
+
+17:15:06.089 [info] POST /api/session.create
+
+17:15:08.022 [info] Sent 200 in 1933ms
+
+17:15:08.022 [info] POST /api/xgroup.session.bind
+
+17:15:10.187 [info] Sent 200 in 2164ms
+
+17:15:10.187 [info] POST /api/collab.shared.read
+
+17:15:10.189 [info] Sent 200 in 1ms
+
+17:15:10.189 [info] POST /api/collab.shared.publish
+
+17:15:12.839 [info] Sent 200 in 2650ms
+
+17:15:12.840 [info] POST /api/collab.shared.read
+
+17:15:12.842 [info] Sent 200 in 1ms
+
+17:15:12.842 [info] POST /api/xgroup.session.unbind
+
+17:15:15.956 [info] Sent 200 in 3113ms
+
+17:15:15.975 [info] POST /api/xgroup.delete
+
+17:15:15.976 [info] Sent 200 in 1ms
+
+17:15:15.977 [info] POST /api/xgroup.get
+
+17:15:15.977 [info] Sent 200 in 119Âµs
+................................................
+17:15:18.347 [info] POST /api/colony.task.transition
+
+17:15:18.361 [info] Sent 200 in 13ms
+
+17:15:18.361 [info] POST /api/colony.work.submit
+
+17:15:18.368 [info] Sent 200 in 7ms
+
+17:15:18.368 [info] POST /api/colony.honey.review
+
+17:15:18.375 [info] Sent 200 in 6ms
+
+17:15:18.375 [info] POST /api/colony.honey.review
+
+17:15:18.375 [info] Sent 200 in 273Âµs
+.
+17:15:18.436 [info] POST /api/colony.task.transition
+
+17:15:18.436 [info] Sent 200 in 149Âµs
+
+17:15:18.436 [info] POST /api/colony.task.claim
+
+17:15:18.436 [info] Sent 200 in 151Âµs
+.
+17:15:18.509 [info] POST /api/colony.work.abandon
+
+17:15:18.516 [info] Sent 200 in 7ms
+
+17:15:18.516 [info] POST /api/colony.work.abandon
+
+17:15:18.516 [info] Sent 200 in 175Âµs
+
+17:15:18.517 [info] POST /api/colony.work.dismiss
+
+17:15:18.517 [info] Sent 200 in 248Âµs
+.
+17:15:18.595 [info] POST /api/colony.view
+
+17:15:18.595 [info] Sent 200 in 576Âµs
+
+17:15:18.595 [info] POST /api/colony.work.dismiss
+
+17:15:18.602 [info] Sent 200 in 6ms
+
+17:15:18.603 [info] POST /api/colony.view
+
+17:15:18.603 [info] Sent 200 in 489Âµs
+
+17:15:18.603 [info] POST /api/colony.view
+
+17:15:18.604 [info] Sent 200 in 452Âµs
+
+17:15:18.617 [info] POST /api/colony.view
+
+17:15:18.618 [info] Sent 200 in 548Âµs
+
+17:15:18.618 [info] POST /api/colony.work.dismiss
+
+17:15:18.625 [info] Sent 200 in 6ms
+
+17:15:18.625 [info] POST /api/colony.work.restore
+
+17:15:18.632 [info] Sent 200 in 6ms
+
+17:15:18.632 [info] POST /api/colony.view
+
+17:15:18.633 [info] Sent 200 in 545Âµs
+.
+17:15:18.687 [info] POST /api/colony.say
+
+17:15:18.717 [info] Sent 200 in 30ms
+.
+17:15:18.824 [info] POST /api/colony.workspace.cleanup
+
+17:15:18.824 [info] Sent 200 in 320Âµs
+
+17:15:18.825 [info] POST /api/colony.workspace.cleanup
+
+17:15:18.838 [info] Sent 200 in 13ms
+
+17:15:18.839 [info] POST /api/colony.workspace.cleanup
+
+17:15:18.853 [info] Sent 200 in 14ms
+.
+17:15:18.942 [info] POST /api/colony.rename
+
+17:15:18.968 [info] Sent 200 in 25ms
+
+17:15:18.969 [info] POST /api/colony.view
+
+17:15:18.976 [info] Sent 200 in 6ms
+
+17:15:18.979 [info] POST /api/colony.rename
+
+17:15:18.980 [info] Sent 200 in 1ms
+.
+17:15:19.173 [info] POST /api/colony.view
+
+17:15:19.180 [info] Sent 200 in 6ms
+
+17:15:22.385 [info] POST /api/colony.view
+
+17:15:22.394 [info] Sent 200 in 7ms
+.
+17:15:24.255 [info] POST /api/colony.cwd
+
+17:15:24.269 [info] Sent 200 in 13ms
+
+17:15:24.269 [info] POST /api/colony.view
+
+17:15:24.269 [info] Sent 200 in 473Âµs
+
+17:15:24.283 [info] POST /api/colony.say
+
+17:15:24.307 [info] Sent 200 in 24ms
+.
+17:15:24.403 [info] POST /api/colony.workspace.cleanup
+
+17:15:24.417 [info] Sent 200 in 13ms
+
+17:15:24.417 [info] POST /api/colony.workspace.cleanup
+
+17:15:24.417 [info] Sent 200 in 307Âµs
+.
+17:15:24.474 [info] POST /api/colony.view
+
+17:15:24.475 [info] Sent 200 in 87Âµs
+
+17:15:24.475 [info] POST /api/colony.say
+
+17:15:24.475 [info] Sent 200 in 114Âµs
+
+17:15:24.475 [info] POST /api/colony.unknown.method
+.
+17:15:24.475 [info] Sent 200 in 103Âµs
+
+17:15:24.475 [info] POST /api/colony.seed_demo
+
+17:15:24.475 [info] Sent 200 in 65Âµs
+
+17:15:24.566 [info] POST /api/colony.workspace.cleanup
+
+17:15:24.566 [info] Sent 200 in 289Âµs
+
+17:15:24.578 [info] POST /api/colony.workspace.cleanup
+
+17:15:24.579 [info] Sent 200 in 222Âµs
+.
+17:15:24.646 [info] POST /api/colony.say
+
+17:15:24.671 [info] Sent 200 in 25ms
+
+17:15:24.671 [info] POST /api/colony.say
+
+17:15:24.690 [info] Sent 200 in 18ms
+
+17:15:24.690 [info] POST /api/colony.say
+
+17:15:24.714 [info] Sent 200 in 23ms
+.
+17:15:24.779 [info] POST /api/colony.control
+
+17:15:24.779 [info] Sent 200 in 167Âµs
+
+17:15:27.310 [info] POST /api/colony.view
+
+17:15:27.310 [info] Sent 200 in 206Âµs
+
+17:15:27.310 [info] POST /api/colony.list
+
+17:15:27.310 [info] Sent 200 in 291Âµs
+
+17:15:27.311 [info] POST /api/colony.view
+
+17:15:27.311 [info] Sent 200 in 145Âµs
+.
+17:15:27.363 [info] POST /api/colony.say
+
+17:15:27.394 [info] Sent 200 in 31ms
+
+17:15:27.395 [info] POST /api/colony.work.flow
+
+17:15:27.401 [info] Sent 200 in 6ms
+
+17:15:27.401 [info] POST /api/colony.work.flow
+
+17:15:27.401 [info] Sent 200 in 243Âµs
+.
+17:15:27.465 [info] POST /api/colony.work.cwd
+
+17:15:27.478 [info] Sent 200 in 13ms
+.
+17:15:27.551 [info] POST /api/colony.view
+
+17:15:27.552 [info] Sent 200 in 603Âµs
+
+17:15:27.552 [info] POST /api/colony.view
+
+17:15:27.552 [info] Sent 200 in 358Âµs
+
+17:15:27.552 [info] POST /api/colony.rename
+
+17:15:27.566 [info] Sent 200 in 13ms
+
+17:15:27.566 [info] POST /api/colony.view
+
+17:15:27.566 [info] Sent 200 in 446Âµs
+
+17:15:27.566 [info] POST /api/colony.control
+
+17:15:27.580 [info] Sent 200 in 13ms
+
+17:15:27.580 [info] POST /api/colony.view
+
+17:15:27.581 [info] Sent 200 in 612Âµs
+.
+17:15:27.634 [info] POST /api/colony.view
+
+17:15:27.634 [info] Sent 200 in 532Âµs
+
+17:15:27.635 [info] POST /api/colony.list
+.
+17:15:27.635 [info] Sent 200 in 188Âµs
+
+17:15:27.718 [info] POST /api/colony.workspace.cleanup
+
+17:15:27.733 [info] Sent 200 in 14ms
+
+17:15:27.733 [info] POST /api/colony.workspace.cleanup
+
+17:15:27.734 [info] Sent 200 in 633Âµs
+.
+17:15:27.920 [info] POST /api/colony.trace.list
+
+17:15:27.924 [info] Sent 200 in 3ms
+
+17:15:27.941 [info] POST /api/colony.trace.list
+
+17:15:27.944 [info] Sent 200 in 3ms
+
+17:15:27.947 [info] POST /api/colony.trace.list
+
+17:15:27.954 [info] Sent 200 in 6ms
+
+17:15:27.956 [info] POST /api/colony.trace.list
+
+17:15:27.958 [info] Sent 200 in 1ms
+
+17:15:27.959 [info] POST /api/colony.trace.list
+
+17:15:27.962 [info] Sent 200 in 3ms
+.
+Finished in 248.6 seconds (6.6s async, 241.9s sync)
+
+Result: 375 passed, 1 excluded
+[test.fast] done web exit=0 in 254s
+[test.fast] start collaboration (23 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+......................................................................................
+17:16:47.316 [info] [newbee.web] çæèªç­¾ HTTPS è¯ä¹¦: /tmp/r5-gate-tmp/newbee-test-global-581791-4868/web/cert.pem
+.............................................................................
+Finished in 158.1 seconds (5.7s async, 152.3s sync)
+
+Result: 163 passed
+[test.fast] done collaboration exit=0 in 164s
+[test.fast] start colony (24 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+........................................................................................................
+17:20:10.930 [info] Running Newbee.Colony.ConversationExecutionTest.Endpoint with Bandit 1.12.5 at 127.0.0.1:21723 (http)
+....................................................................
+17:22:10.145 [info] [newbee.web] çæèªç­¾ HTTPS è¯ä¹¦: /tmp/r5-gate-tmp/newbee-test-global-584990-3/web/cert.pem
+
+17:22:10.335 [info] Running Newbee.Web.Router with Bandit 1.12.5 at 127.0.0.1:28081 (https)
+
+17:22:10.412 [info] POST /api/colony.invite.redeem
+
+17:22:12.067 [info] Sent 200 in 1655ms
+
+17:22:12.083 [info] POST /api/colony.invite.redeem
+
+17:22:12.083 [info] Sent 200 in 280Âµs
+
+17:22:12.100 [info] POST /api/colony.invite.redeem
+
+17:22:12.107 [info] Sent 200 in 6ms
+
+17:22:12.115 [info] POST /api/colony.invite.redeem
+
+17:22:12.115 [info] Sent 200 in 214Âµs
+
+17:22:12.131 [info] POST /api/colony.invite.redeem
+
+17:22:12.139 [info] Sent 200 in 7ms
+
+17:22:12.148 [info] POST /api/colony.invite.redeem
+
+17:22:12.148 [info] Sent 200 in 215Âµs
+
+17:22:12.156 [info] POST /api/colony.remote.poll
+
+17:22:12.169 [info] Sent 200 in 13ms
+
+17:22:12.177 [info] POST /api/colony.remote.poll
+
+17:22:12.190 [info] Sent 200 in 13ms
+
+17:22:12.207 [info] POST /api/colony.remote.poll
+
+17:22:12.213 [info] Sent 200 in 6ms
+
+17:22:12.219 [info] POST /api/colony.remote.attachment
+
+17:22:12.219 [info] Sent 200 in 364Âµs
+
+17:22:12.225 [info] POST /api/colony.remote.attachment
+
+17:22:12.267 [info] Sent 200 in 42ms
+
+17:22:12.286 [info] POST /api/colony.remote.attachment
+
+17:22:12.287 [info] Sent 200 in 784Âµs
+
+17:22:12.308 [info] POST /api/colony.remote.poll
+
+17:22:12.325 [info] Sent 200 in 16ms
+
+17:22:12.336 [info] POST /api/colony.remote.attachment
+
+17:22:12.336 [info] Sent 200 in 251Âµs
+
+17:22:12.341 [info] POST /api/colony.remote.poll
+
+17:22:12.348 [info] Sent 200 in 6ms
+
+17:22:12.353 [info] POST /api/colony.remote.attachment
+
+17:22:12.389 [info] Sent 200 in 35ms
+
+17:22:12.407 [info] POST /api/colony.remote.attachment
+
+17:22:12.408 [info] Sent 200 in 699Âµs
+
+17:22:12.429 [info] POST /api/colony.remote.attachment
+
+17:22:12.429 [info] Sent 200 in 284Âµs
+
+17:22:12.435 [info] POST /api/colony.remote.attachment
+
+17:22:12.445 [info] Sent 200 in 9ms
+
+17:22:12.450 [info] POST /api/colony.remote.attachment
+
+17:22:12.451 [info] Sent 200 in 326Âµs
+
+17:22:12.518 [info] POST /api/colony.remote.attachment
+
+17:22:12.561 [info] Sent 200 in 43ms
+
+17:22:12.584 [info] POST /api/colony.remote.attachment
+
+17:22:12.585 [info] Sent 200 in 917Âµs
+................................
+Finished in 311.2 seconds (3.7s async, 307.5s sync)
+
+Result: 204 passed
+[test.fast] done colony exit=0 in 319s
+[test.fast] start plugins-learning (11 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+................................................................................
+Finished in 38.4 seconds (3.3s async, 35.0s sync)
+
+Result: 80 passed
+[test.fast] done plugins-learning exit=0 in 47s
+[test.fast] start root (62 files)
+Running ExUnit with seed: 1, max_cases: 40
+Excluding tags: [:node]
+
+.............................................................................................................................................................................................................................
+17:26:41.532 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-651/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-651/events/seg-000001-8.jsonl (watermark 8)
+
+17:26:42.838 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-651/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-651/events/seg-000002-16.jsonl (watermark 16)
+
+17:26:42.856 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-651/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-651/events/seg-000003-24.jsonl (watermark 24)
+
+17:26:42.868 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-651/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-651/events/seg-000004-32.jsonl (watermark 32)
+
+17:26:42.884 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-651/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-651/events/seg-000005-40.jsonl (watermark 40)
+..
+17:26:42.984 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-779/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-779/events/seg-000001-16.jsonl (watermark 16)
+
+17:26:44.571 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-779/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-779/events/seg-000002-32.jsonl (watermark 32)
+
+17:26:45.811 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-779/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-779/events/seg-000003-48.jsonl (watermark 48)
+
+17:26:45.818 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-779/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-779/events/seg-000004-64.jsonl (watermark 64)
+
+17:26:45.826 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-779/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-779/events/seg-000005-80.jsonl (watermark 80)
+
+17:26:45.833 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-779/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-779/events/seg-000006-96.jsonl (watermark 96)
+
+17:26:45.841 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-779/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-779/events/seg-000007-112.jsonl (watermark 112)
+
+17:26:45.848 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-779/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-779/events/seg-000008-128.jsonl (watermark 128)
+
+17:26:45.856 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-779/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-779/events/seg-000009-144.jsonl (watermark 144)
+.
+17:26:45.907 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-843/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-843/events/seg-000001-8.jsonl (watermark 8)
+
+17:26:45.922 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-843/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-843/events/seg-000002-16.jsonl (watermark 16)
+
+17:26:45.936 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-843/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-843/events/seg-000003-24.jsonl (watermark 24)
+
+17:26:45.955 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-843/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-843/events/seg-000004-32.jsonl (watermark 32)
+
+17:26:45.975 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-843/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-843/events/seg-000005-40.jsonl (watermark 40)
+
+17:26:45.987 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-843/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-843/events/seg-000006-48.jsonl (watermark 48)
+
+17:26:46.000 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-843/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-843/events/seg-000007-56.jsonl (watermark 56)
+
+17:26:46.014 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-843/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-843/events/seg-000008-64.jsonl (watermark 64)
+
+17:26:46.027 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-843/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-843/events/seg-000009-72.jsonl (watermark 72)
+
+17:26:46.038 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-843/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-843/events/seg-000010-80.jsonl (watermark 80)
+.
+17:26:46.065 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-907/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-907/events/seg-000001-16.jsonl (watermark 16)
+
+17:26:46.083 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-907/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-907/events/seg-000002-32.jsonl (watermark 32)
+
+17:26:46.099 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-907/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-907/events/seg-000003-48.jsonl (watermark 48)
+
+17:26:46.114 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-907/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-907/events/seg-000004-64.jsonl (watermark 64)
+
+17:26:46.130 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-907/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-907/events/seg-000005-80.jsonl (watermark 80)
+
+17:26:46.149 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-907/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-907/events/seg-000006-96.jsonl (watermark 96)
+
+17:26:46.173 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-907/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-907/events/seg-000007-112.jsonl (watermark 112)
+.
+17:26:46.222 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000001-8.jsonl (watermark 8)
+
+17:26:46.233 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000002-16.jsonl (watermark 16)
+
+17:26:46.243 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000003-24.jsonl (watermark 24)
+
+17:26:46.243 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000001-8.jsonl.gz
+
+17:26:46.251 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000004-32.jsonl (watermark 32)
+
+17:26:46.252 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000002-16.jsonl.gz
+
+17:26:47.586 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000005-40.jsonl (watermark 40)
+
+17:26:47.586 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000003-24.jsonl.gz
+
+17:26:48.954 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000006-48.jsonl (watermark 48)
+
+17:26:48.955 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000004-32.jsonl.gz
+
+17:26:50.400 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000007-56.jsonl (watermark 56)
+
+17:26:50.400 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000005-40.jsonl.gz
+
+17:26:52.226 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000008-64.jsonl (watermark 64)
+
+17:26:52.226 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000006-48.jsonl.gz
+
+17:26:53.676 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000009-72.jsonl (watermark 72)
+
+17:26:53.677 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000007-56.jsonl.gz
+
+17:26:55.173 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000010-80.jsonl (watermark 80)
+
+17:26:55.173 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000008-64.jsonl.gz
+
+17:26:55.180 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000011-88.jsonl (watermark 88)
+
+17:26:55.181 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000009-72.jsonl.gz
+
+17:26:56.873 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000012-96.jsonl (watermark 96)
+
+17:26:56.874 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000010-80.jsonl.gz
+
+17:26:56.881 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000013-104.jsonl (watermark 104)
+
+17:26:56.881 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000011-88.jsonl.gz
+
+17:26:56.899 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000014-112.jsonl (watermark 112)
+
+17:26:56.899 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000012-96.jsonl.gz
+
+17:26:56.906 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000015-120.jsonl (watermark 120)
+
+17:26:56.907 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000013-104.jsonl.gz
+
+17:26:56.914 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000016-128.jsonl (watermark 128)
+
+17:26:56.914 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000014-112.jsonl.gz
+
+17:26:56.921 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000017-136.jsonl (watermark 136)
+
+17:26:56.921 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000015-120.jsonl.gz
+
+17:26:56.929 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000018-144.jsonl (watermark 144)
+
+17:26:56.929 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000016-128.jsonl.gz
+
+17:26:56.936 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000019-152.jsonl (watermark 152)
+
+17:26:56.936 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000017-136.jsonl.gz
+
+17:26:56.943 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000020-160.jsonl (watermark 160)
+
+17:26:56.943 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000018-144.jsonl.gz
+
+17:26:56.951 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000021-168.jsonl (watermark 168)
+
+17:26:56.951 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000019-152.jsonl.gz
+
+17:26:56.958 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000022-176.jsonl (watermark 176)
+
+17:26:56.958 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000020-160.jsonl.gz
+
+17:26:56.965 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000023-184.jsonl (watermark 184)
+
+17:26:56.966 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000021-168.jsonl.gz
+
+17:26:56.973 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000024-192.jsonl (watermark 192)
+
+17:26:56.973 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000022-176.jsonl.gz
+
+17:26:56.980 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-971/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000025-200.jsonl (watermark 200)
+
+17:26:56.981 [warning] event store pruning oldest segment /tmp/r5-gate-tmp/evs-rotate-971/events/seg-000023-184.jsonl.gz
+.
+17:26:56.993 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-1035/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-1035/events/seg-000001-16.jsonl (watermark 16)
+
+17:26:57.003 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-1035/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-1035/events/seg-000002-32.jsonl (watermark 32)
+
+17:26:57.012 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-1035/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-1035/events/seg-000003-48.jsonl (watermark 48)
+
+17:26:57.020 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-1035/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-1035/events/seg-000004-64.jsonl (watermark 64)
+
+17:26:57.028 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-1035/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-1035/events/seg-000005-80.jsonl (watermark 80)
+
+17:26:57.035 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-1035/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-1035/events/seg-000006-96.jsonl (watermark 96)
+
+17:26:57.043 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-1035/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-1035/events/seg-000007-112.jsonl (watermark 112)
+.
+17:26:57.068 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-2309/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-2309/events/seg-000001-32.jsonl (watermark 32)
+
+17:26:57.075 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-2309/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-2309/events/seg-000002-64.jsonl (watermark 64)
+
+17:26:57.083 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-2309/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-2309/events/seg-000003-96.jsonl (watermark 96)
+
+17:26:57.091 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-2309/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-2309/events/seg-000004-127.jsonl (watermark 127)
+
+17:26:57.098 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-2309/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-2309/events/seg-000005-158.jsonl (watermark 158)
+
+17:26:57.106 [info] event store rotated /tmp/r5-gate-tmp/evs-rotate-2309/events.jsonl -> /tmp/r5-gate-tmp/evs-rotate-2309/events/seg-000006-189.jsonl (watermark 189)
+............................
+17:27:00.669 [info] GET /media/protected-media-3470/1416fcf78ac5324d13e51141
+
+17:27:00.682 [info] Sent 401 in 12ms
+
+17:27:00.683 [info] GET /media/protected-media-3470/1416fcf78ac5324d13e51141
+
+17:27:00.687 [info] Sent 200 in 3ms
+.
+17:27:00.693 [info] GET /media/media-text-web-test-1163/b2d24219e58db2909acf3847
+
+17:27:00.694 [info] Sent 200 in 839Âµs
+
+17:27:02.143 [info] GET /media/media-text-web-test-1163/1a3bdda4e3b34cb655967ea2
+
+17:27:02.144 [info] Sent 200 in 981Âµs
+....
+17:27:05.886 [info] POST /api/git.checkpoint.create
+
+17:27:05.927 [info] Sent 200 in 40ms
+.
+17:27:07.312 [info] POST /api/git.checkpoint.create
+
+17:27:07.317 [info] Sent 200 in 4ms
+
+17:27:07.317 [info] POST /api/git.checkpoint.create
+
+17:27:07.330 [info] Sent 200 in 12ms
+
+17:27:07.330 [info] POST /api/git.checkpoint.create
+
+17:27:07.335 [info] Sent 200 in 4ms
+.
+17:27:08.443 [info] POST /api/git.checkpoint.list
+
+17:27:08.446 [info] Sent 200 in 3ms
+.
+17:27:10.259 [warning] hot reload deferred /tmp/r5-gate-tmp/newbee_hot_reload_backoff_2437/fixture.beam: :old_code_in_use
+
+17:27:10.369 [warning] hot reload deferred /tmp/r5-gate-tmp/newbee_hot_reload_backoff_2437/fixture.beam: :old_code_in_use
+.
+17:27:10.385 [info] hot reloaded Newbee.HotReloadFixture1794 from /tmp/r5-gate-tmp/newbee_hot_reload_1794/Elixir.Newbee.HotReloadFixture1794.beam
+............
+17:27:14.708 [info] POST /api/nonexistent.method
+
+17:27:14.708 [info] Sent 200 in 114Âµs
+.
+17:27:14.709 [info] POST /api/files.read
+
+17:27:14.713 [info] Sent 200 in 3ms
+
+17:27:14.713 [info] POST /api/files.read
+
+17:27:14.716 [info] Sent 200 in 2ms
+.
+17:27:14.717 [info] POST /api/env.health
+
+17:27:14.720 [info] Sent 200 in 2ms
+.
+17:27:14.721 [info] POST /api/files.read
+
+17:27:14.724 [info] Sent 200 in 3ms
+.
+17:27:16.957 [info] POST /api/files.search
+
+17:27:16.991 [info] Sent 200 in 33ms
+.
+17:27:18.436 [info] POST /api/files.read
+
+17:27:18.440 [info] Sent 200 in 3ms
+.
+17:27:18.443 [info] POST /api/git.impact
+
+17:27:18.542 [info] Sent 200 in 99ms
+.
+17:27:18.543 [info] POST /api/git.diffStat
+
+17:27:18.583 [info] Sent 200 in 39ms
+....warning: File.stream!(path, modes, line_or_byte) is deprecated, invoke File.stream!(path, line_or_bytes, modes) instead
+  (elixir 1.20.3) lib/file.ex:2256: File.stream!/3
+  (newbee 0.1.0) lib/newbee/event_log.ex:66: Newbee.EventLog.count/0
+  (newbee 0.1.0) lib/newbee/status.ex:103: Newbee.Status.safe/2
+  (newbee 0.1.0) lib/newbee/status.ex:45: Newbee.Status.evidence_text/0
+  (newbee 0.1.0) lib/newbee/status.ex:9: Newbee.Status.render/2
+  test/newbee/statustest_test.exs:29: Newbee.StatusTest."test æ  client æ¶ä¹è¿åçº¯ææ¬"/1
+  (ex_unit 1.20.3) lib/ex_unit/runner.ex:533: ExUnit.Runner.exec_test/2
+  (stdlib 8.0.3) timer.erl:599: :timer.tc/2
+  (ex_unit 1.20.3) lib/ex_unit/runner.ex:455: anonymous fn/6 in ExUnit.Runner.spawn_test_monitor/4
+
+.warning: File.stream!(path, modes, line_or_byte) is deprecated, invoke File.stream!(path, line_or_bytes, modes) instead
+  (elixir 1.20.3) lib/file.ex:2256: File.stream!/3
+  (newbee 0.1.0) lib/newbee/event_log.ex:66: Newbee.EventLog.count/0
+  (newbee 0.1.0) lib/newbee/status.ex:103: Newbee.Status.safe/2
+  (newbee 0.1.0) lib/newbee/status.ex:45: Newbee.Status.evidence_text/0
+  (newbee 0.1.0) lib/newbee/status.ex:9: Newbee.Status.render/2
+  test/newbee/statustest_test.exs:20: Newbee.StatusTest."test æ¨¡åå¤±è´¥æ¶éçº§ä¸ºçº¯ææ¬"/1
+  (ex_unit 1.20.3) lib/ex_unit/runner.ex:533: ExUnit.Runner.exec_test/2
+  (stdlib 8.0.3) timer.erl:599: :timer.tc/2
+  (ex_unit 1.20.3) lib/ex_unit/runner.ex:455: anonymous fn/6 in ExUnit.Runner.spawn_test_monitor/4
+
+.warning: File.stream!(path, modes, line_or_byte) is deprecated, invoke File.stream!(path, line_or_bytes, modes) instead
+  (elixir 1.20.3) lib/file.ex:2256: File.stream!/3
+  (newbee 0.1.0) lib/newbee/event_log.ex:66: Newbee.EventLog.count/0
+  (newbee 0.1.0) lib/newbee/status.ex:103: Newbee.Status.safe/2
+  (newbee 0.1.0) lib/newbee/status.ex:45: Newbee.Status.evidence_text/0
+  (newbee 0.1.0) lib/newbee/status.ex:9: Newbee.Status.render/2
+  test/newbee/statustest_test.exs:12: Newbee.StatusTest."test render ç¨æ¨¡åç»ç»ä¸ºåè½æ°æ®çº¯ææ¬"/1
+  (ex_unit 1.20.3) lib/ex_unit/runner.ex:533: ExUnit.Runner.exec_test/2
+  (stdlib 8.0.3) timer.erl:599: :timer.tc/2
+  (ex_unit 1.20.3) lib/ex_unit/runner.ex:455: anonymous fn/6 in ExUnit.Runner.spawn_test_monitor/4
+
+............
+17:27:26.478 [info] POST /api/debug.setEnabled
+
+17:27:26.478 [info] Sent 200 in 190Âµs
+
+17:27:26.479 [info] POST /api/debug.list
+
+17:27:26.479 [info] Sent 200 in 149Âµs
+
+17:27:26.479 [info] POST /api/debug.get
+
+17:27:26.479 [info] Sent 200 in 196Âµs
+
+17:27:26.479 [info] POST /api/debug.clear
+
+17:27:26.480 [info] Sent 200 in 116Âµs
+
+17:27:26.480 [info] POST /api/debug.list
+
+17:27:26.480 [info] Sent 200 in 136Âµs
+.
+17:27:26.480 [info] POST /api/debug.setEnabled
+
+17:27:26.480 [info] Sent 200 in 97Âµs
+
+17:27:26.480 [info] POST /api/debug.get
+
+17:27:26.481 [info] Sent 200 in 109Âµs
+.
+17:27:26.481 [info] POST /api/debug.setEnabled
+
+17:27:26.481 [info] Sent 200 in 103Âµs
+
+17:27:26.481 [info] POST /api/debug.setEnabled
+
+17:27:26.481 [info] Sent 200 in 91Âµs
+.
+17:27:26.481 [info] POST /api/debug.status
+
+17:27:26.482 [info] Sent 200 in 133Âµs
+................................................................**********...
+Finished in 190.4 seconds (133.3s async, 57.1s sync)
+
+Result: 372 passed, 10 skipped
+[test.fast] done root exit=0 in 196s
+[test.fast] agent-dee: exit=0 187s Finished in 180.9 seconds (2.9s async, 177.9s sync) | Result: 116 passed, 13 excluded
+[test.fast] environment: exit=0 46s Finished in 41.0 seconds (3.0s async, 37.9s sync) | Result: 149 passed
+[test.fast] llm: exit=0 52s Finished in 47.1 seconds (18.2s async, 28.9s sync) | Result: 189 passed, 3 skipped
+[test.fast] tools-tui: exit=0 72s Finished in 63.6 seconds (15.2s async, 48.4s sync) | Result: 257 passed
+[test.fast] web: exit=0 254s Finished in 248.6 seconds (6.6s async, 241.9s sync) | Result: 375 passed, 1 excluded
+[test.fast] collaboration: exit=0 164s Finished in 158.1 seconds (5.7s async, 152.3s sync) | Result: 163 passed
+[test.fast] colony: exit=0 319s Finished in 311.2 seconds (3.7s async, 307.5s sync) | Result: 204 passed
+[test.fast] plugins-learning: exit=0 47s Finished in 38.4 seconds (3.3s async, 35.0s sync) | Result: 80 passed
+[test.fast] root: exit=0 196s Finished in 190.4 seconds (133.3s async, 57.1s sync) | Result: 372 passed, 10 skipped
+GATE_EXIT=0
