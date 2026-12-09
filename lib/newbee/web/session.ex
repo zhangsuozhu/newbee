@@ -1214,6 +1214,7 @@ defmodule Newbee.Web.Session do
            owner: owner,
            session_id: sid_opt,
            root: cwd,
+           done_supervisor: true,
            auto_antibodies: true,
            # Keep the callback reload-safe: an anonymous function compiled in
            # this module becomes invalid when HotReloader purges old code.
@@ -3786,6 +3787,8 @@ defmodule Newbee.Web.Session do
   defp encode_event({:progress, score, scores}), do: %{score: score, scores: scores}
   defp encode_event({:progress_stall, scores}), do: %{scores: scores}
   defp encode_event({:final_check, score}), do: %{score: score}
+  defp encode_event({:done_supervisor_continue, instruction}), do: %{instruction: instruction}
+  defp encode_event({:done_supervisor_approve, summary}), do: %{summary: summary}
   defp encode_event({:final_check_low, score}), do: %{score: score}
   defp encode_event({:turn_long, step}), do: %{step: step}
   defp encode_event({:llm_retry, reason}), do: %{reason: to_string(reason)}

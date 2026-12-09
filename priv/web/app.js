@@ -1491,6 +1491,8 @@ case "turn_long": line("notice", `本轮较长：${p.step || ""} 步`); break;
 case "tool_warnings": line("notice", `工具警告: ${(p.warnings || []).join("; ")}`); break;
 case "final_check": line("notice", `最终检查: ${p.score ?? ""}`); break;
 case "final_check_low": line("notice", `质量分偏低: ${p.score ?? ""}`); break;
+case "done_supervisor_continue": line("notice", "监督者判未完成，续跑：" + (p.instruction || "")); break;
+case "done_supervisor_approve": line("notice", "监督者确认完成"); break;
 case "progress": break;
 case "progress_stall": line("notice", "进度停滞，模型在重试"); break;
 case "goal_retry": line("notice", `目标重试 (${p.retry || p.retries || 0})`); break;
