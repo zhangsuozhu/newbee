@@ -4,7 +4,8 @@ defmodule Newbee.Agent.Loop do
   直到 done / ask / 无工具调用。每轮事件通过 render 回调流出。
   """
   use GenServer
-  # 无工具调用的"伪收尾"（上游空流 / 被 max_tokens 截断）允许的自动续跑次数；
+
+  # 无工具调用的"伪收尾"（上游空流 / 被 max_tokens 截断 / 工具后只写计划）允许的自动续跑次数；
   # 用尽后空回复明确报错，用户不会再看到"跑着跑着就停了"且全程无提示。
   @incomplete_turn_retries 2
 
@@ -1483,20 +1484,51 @@ defmodule Newbee.Agent.Loop do
   end
 
   # ── 伪收尾拦截 ──
-  # "无工具调用"并不等于模型说完了：上游空流（适配器兜底成空 assistant）与 max_tokens
-  # 截断都会伪装成正常收尾，静默返回就让用户看到"跑着跑着就停了"却没有任何报错。
-  # 这里给有限次自动续跑；用尽后空回复明确报错，截断则放行已生成正文。
+  # "无工具调用"并不等于模型说完了：上游空流（适配器兜底成空 assistant）、max_tokens
+  # 截断都会伪装成正常收尾，静默返回就让用户看到"跑着跑着就停了"却没有任何报错；
+  # 模型只叙述计划（工具结果后只回短文本、未调工具也未调 done）同样是伪收尾。
+  # 这里给有限次自动续跑；用尽后空回复明确报错，截断/计划叙述放行已生成正文。
 
-  defp incomplete_turn(msg) do
+  # 工具刚执行完时，短文本（≤200 字）且无工具调用、未 done，视为"只写计划就停"。
+  # 首轮直接答疑（state 内尚无任何 tool 结果）不受此限，长结论正常放行。
+  @plan_only_max_graphemes 200
+
+  defp incomplete_turn(state, msg) do
+    content = msg["content"] || ""
+
     cond do
       msg["_stop_reason"] == "max_tokens" -> :truncated
-      String.trim(msg["content"] || "") == "" and (msg["tool_calls"] || []) == [] -> :empty_response
+      String.trim(content) == "" and (msg["tool_calls"] || []) == [] -> :empty_response
+      plan_only_text?(state, msg, content) -> :plan_only_text
       true -> nil
     end
   end
 
+  defp plan_only_text?(state, msg, content) do
+    (msg["tool_calls"] || []) == [] and
+      msg["done"] != true and
+      recent_tool_result?(state) and
+      String.length(String.trim(content)) in 1..@plan_only_max_graphemes
+  end
+
+  # 上一步的真实消息是 tool 结果：工具刚跑完，模型应继续调工具或 done，
+  # 而不是只回一句计划就收尾。当前这条 assistant 回复已被 push 进 messages，
+  # 故先跳过尾部 assistant 再取最近一条非 system 消息。
+  defp recent_tool_result?(%{messages: messages}) when is_list(messages) do
+    messages
+    |> Enum.reverse()
+    |> Enum.reject(&(&1["role"] in ["system", nil]))
+    |> Enum.drop_while(&(&1["role"] == "assistant"))
+    |> case do
+      [%{"role" => "tool"} | _] -> true
+      _ -> false
+    end
+  end
+
+  defp recent_tool_result?(_state), do: false
+
   defp text_or_incomplete(state, msg, step) do
-    case incomplete_turn(msg) do
+    case incomplete_turn(state, msg) do
       nil -> {{:text, msg["content"]}, %{state | incomplete_streak: 0}}
       reason -> handle_incomplete_turn(state, msg, step, reason)
     end
@@ -1516,7 +1548,7 @@ defmodule Newbee.Agent.Loop do
           %{"role" => "system", "content" => incomplete_turn_reminder(reason)},
           %{
             source: "incomplete_turn",
-            reason: "上游空流/截断导致的伪收尾",
+            reason: "上游空流/截断/只叙述计划导致的伪收尾",
             timing: "current_turn_retry",
             step: step,
             kind: reason
@@ -1529,7 +1561,6 @@ defmodule Newbee.Agent.Loop do
       state = %{state | incomplete_streak: 0}
       Newbee.DebugLog.log(:turn, "step #{step} incomplete turn=#{reason} exhausted")
 
-      # 截断且已吐正文：放行（用户至少看到半截）；什么都没有就明确报错而不是静默收尾。
       if String.trim(msg["content"] || "") == "" do
         {{:error, {:empty_response, reason}}, state}
       else
@@ -1539,10 +1570,17 @@ defmodule Newbee.Agent.Loop do
   end
 
   defp incomplete_turn_notice(:truncated), do: "output truncated by max_tokens; continuing"
+  defp incomplete_turn_notice(:plan_only_text), do: "plan-only text, no tool call; continuing"
   defp incomplete_turn_notice(_reason), do: "upstream returned an empty response; retrying"
 
   defp incomplete_turn_reminder(:truncated) do
     "[Truncated] 上一次输出被 max_tokens 截断，回答不完整。请从中断处继续，不要重复已输出的内容。"
+  end
+
+  defp incomplete_turn_reminder(:plan_only_text) do
+    "[Plan-only text] 上一次输出只有计划叙述，没有调用工具，也没有调用 done。" <>
+      "本轮必须以工具调用结尾，除非调用 done；禁止只写计划就停。" <>
+      "请立即调用工具执行下一步，或在确认工作已全部完成时调用 done。"
   end
 
   defp incomplete_turn_reminder(_reason) do
