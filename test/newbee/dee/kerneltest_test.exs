@@ -273,6 +273,58 @@ defmodule Newbee.Agent.LoopTest do
     assert Enum.any?(contents, &(&1 =~ "[Truncated]"))
   end
 
+  test "工具结果后只写计划不调工具：注入提醒自动续跑，不静默收尾" do
+    {:ok, ev} = Evaluator.start(mode: :local)
+    test_pid = self()
+
+    script = [
+      fn _messages, _on_text -> {:ok, tool_msg("x = 7 * 6"), %{}} end,
+      fn _messages, _on_text ->
+        {:ok, %{"role" => "assistant", "content" => "现在我去核对结果再继续。"}, %{}}
+      end,
+      fn messages, _on_text ->
+        send(test_pid, {:nudged, Enum.map(messages, & &1["content"])})
+        {:ok, done_msg("核对完成"), %{}}
+      end
+    ]
+
+    {:ok, kernel} =
+      Loop.start_link(client: %{}, evaluator: ev, session: false, client_fun: scripted(script))
+
+    assert {:done, "核对完成"} = Loop.submit(kernel, "算个 42 再核对")
+    assert_received {:nudged, contents}
+    assert Enum.any?(contents, &(&1 =~ "[Plan-only text]"))
+  end
+
+  test "工具后模型给出长结论：正常收尾，不误判伪收尾" do
+    {:ok, ev} = Evaluator.start(mode: :local)
+
+    long = String.duplicate("这是完整结论与证据说明。", 40)
+
+    script = [
+      fn _messages, _on_text -> {:ok, tool_msg("1 + 1"), %{}} end,
+      fn _messages, _on_text -> {:ok, %{"role" => "assistant", "content" => long}, %{}} end
+    ]
+
+    {:ok, kernel} =
+      Loop.start_link(client: %{}, evaluator: ev, session: false, client_fun: scripted(script))
+
+    assert {:text, ^long} = Loop.submit(kernel, "分析一下")
+  end
+
+  test "首轮短文本直接答疑：不注入计划提醒" do
+    {:ok, ev} = Evaluator.start(mode: :local)
+
+    script = [
+      fn _messages, _on_text -> {:ok, %{"role" => "assistant", "content" => "好的，没问题。"}, %{}} end
+    ]
+
+    {:ok, kernel} =
+      Loop.start_link(client: %{}, evaluator: ev, session: false, client_fun: scripted(script))
+
+    assert {:text, "好的，没问题。"} = Loop.submit(kernel, "打个招呼")
+  end
+
   test "热加载后的活动 Loop：提交前清理旧空 assistant" do
     {:ok, ev} = Evaluator.start(mode: :local)
 
@@ -469,13 +521,29 @@ defmodule Newbee.Agent.LoopTest do
 
         assert Enum.any?(messages, &(&1["role"] == "system" and &1["content"] =~ "run_elixir"))
         {:ok, %{"role" => "assistant", "content" => "fallback complete", "tool_calls" => []}, %{}}
+      end,
+      fn _messages, _on_text ->
+        # 上一条是 tool 结果、正文只是短收尾 → 计划文本守卫会续跑一次；
+        # 这一轮给出终态文本以结束 turn。
+        {:ok,
+         %{
+           "role" => "assistant",
+           "content" => "fallback complete",
+           "tool_calls" => [
+             %{
+               "id" => "call_done",
+               "type" => "function",
+               "function" => %{"name" => "done", "arguments" => Jason.encode!(%{"summary" => "fallback complete"})}
+             }
+           ]
+         }, %{}}
       end
     ]
 
     {:ok, kernel} =
       Loop.start_link(client: %{}, evaluator: ev, session: false, client_fun: scripted(script))
 
-    assert {:text, "fallback complete"} = Loop.submit(kernel, "run fallback")
+    assert {:done, "fallback complete"} = Loop.submit(kernel, "run fallback")
     assert Enum.any?(Evaluator.bindings_summary(ev), &(&1.name == :x))
     assert Process.alive?(kernel)
   end
